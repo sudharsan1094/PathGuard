@@ -1,0 +1,124 @@
+{
+  "name": "PathGuard code search smoke evaluation",
+  "version": 1,
+  "notes": "Small synthetic corpus for repeatable retrieval checks; not a production quality benchmark.",
+  "chunks": [
+    {
+      "file_path": "src/auth/jwt.py",
+      "language": "python",
+      "symbol_name": "decode_access_token",
+      "start_line": 1,
+      "end_line": 8,
+      "content": "import hmac\n\ndef decode_access_token(token, secret):\n    header, payload, signature = token.split(\".\")\n    expected = sign_payload(header, payload, secret)\n    if not hmac.compare_digest(signature, expected):\n        raise ValueError(\"invalid bearer token signature\")\n    return parse_claims(payload)"
+    },
+    {
+      "file_path": "src/auth/session.py",
+      "language": "python",
+      "symbol_name": "refresh_session_cookie",
+      "start_line": 1,
+      "end_line": 7,
+      "content": "def refresh_session_cookie(response, session, key):\n    value = encrypt_session_id(session.id, key)\n    response.set_cookie(\"session\", value, httponly=True, secure=True)\n    response.headers[\"Cache-Control\"] = \"no-store\"\n    return response"
+    },
+    {
+      "file_path": "src/cache/profile_cache.py",
+      "language": "python",
+      "symbol_name": "invalidate_profile_cache",
+      "start_line": 1,
+      "end_line": 6,
+      "content": "def invalidate_profile_cache(cache, user_id):\n    key = f\"profile:{user_id}\"\n    cache.delete(key)\n    cache.delete(f\"profile:summary:{user_id}\")\n    return True"
+    },
+    {
+      "file_path": "src/db/connection.py",
+      "language": "python",
+      "symbol_name": "DatabaseConnectionPool",
+      "start_line": 1,
+      "end_line": 8,
+      "content": "class DatabaseConnectionPool:\n    def __init__(self, connect, max_size=12):\n        self.connect = connect\n        self.max_size = max_size\n        self.connections = []\n\n    def acquire(self):\n        return self.connections.pop() if self.connections else self.connect()"
+    },
+    {
+      "file_path": "src/db/connection.py",
+      "language": "python",
+      "symbol_name": "get_database_connection",
+      "start_line": 10,
+      "end_line": 13,
+      "content": "def get_database_connection(pool):\n    connection = pool.acquire()\n    connection.execute(\"SELECT 1\")\n    return connection"
+    },
+    {
+      "file_path": "src/http/errors.py",
+      "language": "python",
+      "symbol_name": "map_exception_to_status",
+      "start_line": 1,
+      "end_line": 7,
+      "content": "def map_exception_to_status(error):\n    if isinstance(error, PermissionError):\n        return 403\n    if isinstance(error, LookupError):\n        return 404\n    return 500"
+    },
+    {
+      "file_path": "src/retry/policy.py",
+      "language": "python",
+      "symbol_name": "should_retry_request",
+      "start_line": 1,
+      "end_line": 8,
+      "content": "def should_retry_request(status_code, error):\n    if isinstance(error, TimeoutError):\n        return True\n    if status_code == 429:\n        return True\n    return status_code >= 500"
+    },
+    {
+      "file_path": "src/config/settings.py",
+      "language": "python",
+      "symbol_name": "load_environment_settings",
+      "start_line": 1,
+      "end_line": 6,
+      "content": "import os\n\ndef load_environment_settings():\n    return {name: value for name, value in os.environ.items()\n            if name.startswith(\"APP_\")}"
+    },
+    {
+      "file_path": "src/logging/redaction.py",
+      "language": "python",
+      "symbol_name": "redact_authorization_header",
+      "start_line": 1,
+      "end_line": 5,
+      "content": "def redact_authorization_header(headers):\n    safe = dict(headers)\n    if \"Authorization\" in safe:\n        safe[\"Authorization\"] = \"[REDACTED]\"\n    return safe"
+    },
+    {
+      "file_path": "tests/test_jwt.py",
+      "language": "python",
+      "symbol_name": "test_invalid_signature_error",
+      "start_line": 1,
+      "end_line": 5,
+      "content": "def test_invalid_signature_error():\n    with pytest.raises(ValueError, match=\"invalid bearer token signature\"):\n        decode_access_token(\"header.payload.bad\", \"secret\")"
+    }
+  ],
+  "queries": [
+    {
+      "query": "Where is the HMAC signature checked when decoding a bearer token?",
+      "expected": [{"file_path": "src/auth/jwt.py", "symbol_name": "decode_access_token"}]
+    },
+    {
+      "query": "refresh_session_cookie",
+      "expected": [{"file_path": "src/auth/session.py", "symbol_name": "refresh_session_cookie"}]
+    },
+    {
+      "query": "Which code evicts cached profile data for one user?",
+      "expected": [{"file_path": "src/cache/profile_cache.py", "symbol_name": "invalidate_profile_cache"}]
+    },
+    {
+      "query": "Find the database connection pool class",
+      "expected": [{"file_path": "src/db/connection.py", "symbol_name": "DatabaseConnectionPool"}]
+    },
+    {
+      "query": "invalid bearer token signature",
+      "expected": [
+        {"file_path": "src/auth/jwt.py", "symbol_name": "decode_access_token"},
+        {"file_path": "tests/test_jwt.py", "symbol_name": "test_invalid_signature_error"}
+      ]
+    },
+    {
+      "query": "Which requests retry on HTTP 429 and network timeouts?",
+      "expected": [{"file_path": "src/retry/policy.py", "symbol_name": "should_retry_request"}]
+    },
+    {
+      "query": "Where are bearer tokens removed before logs are emitted?",
+      "expected": [{"file_path": "src/logging/redaction.py", "symbol_name": "redact_authorization_header"}]
+    },
+    {
+      "query": "Which helper loads application settings from environment variables?",
+      "expected": [{"file_path": "src/config/settings.py", "symbol_name": "load_environment_settings"}]
+    }
+  ]
+}

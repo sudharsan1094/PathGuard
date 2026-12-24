@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 import subprocess
 import tempfile
 import time
 import uuid
+import threading
 from pathlib import Path, PurePosixPath
 from typing import Literal
 
@@ -16,7 +18,7 @@ from core.paths import check_relative, validate_repo
 from core.policy import check_patch, _protected
 from core.process import run_bounded
 
-Status = Literal["passed", "failed", "error", "timeout", "no_tests", "patch_rejected"]
+Status = Literal["passed", "failed", "error", "timeout", "no_tests", "patch_rejected", "cancelled"]
 _EXCLUDED = {".git", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache",
              ".mypy_cache", ".ruff_cache"}
 
@@ -36,6 +38,7 @@ class SandboxResult(BaseModel):
     truncated: bool = False
     summary: dict[str, int] = Field(default_factory=dict)
     detail: str = ""
+    pytest_report: dict | None = None
 
     @property
     def passed(self) -> bool:
@@ -76,8 +79,9 @@ def _classify(code: int | None) -> Status:
 
 
 class DockerSandbox:
-    def __init__(self, settings: Settings | None = None):
+    def __init__(self, settings: Settings | None = None, *, cancel_event: threading.Event | None = None):
         self.settings = settings or get_settings()
+        self.cancel_event = cancel_event
 
     def run_pytest(self, repo_path: str | Path, targets: list[str] | None = None, *,
                    patch: str | None = None, files: dict[str, str] | None = None,
@@ -189,14 +193,16 @@ class DockerSandbox:
                 "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "--env", "HOME=/tmp",
                 "--mount", f"type=bind,source={workspace},target=/workspace,readonly",
                 "--workdir", "/workspace", s.docker_image, "pytest", "-q",
-                f"--timeout={s.pytest_timeout_s}", "-p", "no:cacheprovider", *pytest_args]
+                f"--timeout={s.pytest_timeout_s}", "-p", "no:cacheprovider",
+                "-p", "pytest_report_plugin", *pytest_args]
 
     def _run_container(self, workspace: Path, targets: list[str], extra: list[str],
                        timeout: int, started: float) -> SandboxResult:
         name = f"pathguard-{uuid.uuid4().hex[:12]}"
         command = self._docker_command(name, workspace, [*extra, *targets])
         try:
-            raw = run_bounded(command, timeout=timeout, max_output=self.settings.max_output_bytes)
+            raw = run_bounded(command, timeout=timeout, max_output=max(self.settings.max_output_bytes, 2_000_000),
+                              cancel_event=self.cancel_event)
         except OSError as error:
             return SandboxResult(status="error", detail=f"Could not start Docker: {error}")
         finally:
@@ -215,14 +221,33 @@ class DockerSandbox:
                                  duration_ms=duration, truncated=(cut_out or cut_err
                                      or raw.stdout_truncated or raw.stderr_truncated),
                                  detail=f"Docker execution exceeded {timeout}s.")
+        if raw.cancelled:
+            return SandboxResult(status="cancelled", stdout_tail=stdout, stderr_tail=stderr,
+                                 duration_ms=duration, truncated=(cut_out or cut_err),
+                                 detail="Job was cancelled and the Docker client was stopped.")
+        marker = "PATHGUARD_PYTEST_REPORT="
+        report = None
+        for line in raw.stdout.decode("utf-8", errors="replace").splitlines():
+            if line.startswith(marker):
+                try:
+                    candidate = json.loads(line[len(marker):])
+                    if candidate.get("schema") == 1 and isinstance(candidate.get("counts"), dict) \
+                            and isinstance(candidate.get("collected_nodeids"), list):
+                        report = candidate
+                except (ValueError, TypeError):
+                    report = None
         status = _classify(raw.returncode)
         detail = ""
+        if report is None:
+            status, detail = "error", "Runner did not return valid structured pytest evidence."
         if raw.returncode in (125, 126, 127):
             status, detail = "error", "Docker failed to start the container."
         elif raw.returncode == 2:
             detail = "pytest was interrupted or encountered a collection error."
+        stdout = "\n".join(line for line in stdout.splitlines() if not line.startswith(marker))
         return SandboxResult(status=status, exit_code=raw.returncode, stdout_tail=stdout,
                              stderr_tail=stderr, duration_ms=duration,
                              truncated=(cut_out or cut_err or raw.stdout_truncated
                                         or raw.stderr_truncated),
-                             summary=_summary(raw.stdout.decode("utf-8", errors="replace")), detail=detail)
+                             summary=(report or {}).get("counts", _summary(raw.stdout.decode("utf-8", errors="replace"))),
+                             detail=detail, pytest_report=report)

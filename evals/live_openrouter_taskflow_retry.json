@@ -1,0 +1,85 @@
+{
+  "repository": "taskflow_retry",
+  "snapshot_id": "snap_49ec1eb279be4beab7a4f712f47b0d54",
+  "analysis": {
+    "python_files": 15,
+    "test_files": 4
+  },
+  "plan": {
+    "status": "ready",
+    "strategy": "existing_pytest",
+    "target_file": "tests/test_update_task.py",
+    "target_symbol": "test_update_only_status",
+    "input_strategy": "existing deterministic cases",
+    "expected_behavior": "The existing test's assertions define the expected behavior.",
+    "properties": [
+      "existing test assertions"
+    ],
+    "expected_behavior_source": "existing test: tests/test_update_task.py::test_update_only_status",
+    "required_fixtures": [
+      "existing fixtures and dependencies declared by the repository"
+    ],
+    "execution_limits": {
+      "examples": 1,
+      "deadline_ms": 1000,
+      "timeout_seconds": 30
+    },
+    "assumptions": [
+      "The selected existing test is the behavioral oracle; repository code is not executed during planning."
+    ],
+    "expected_failure_category": "assertion",
+    "reproduction": {
+      "kind": "existing_node",
+      "node_id": "tests/test_update_task.py::test_update_only_status"
+    },
+    "needs_input": null
+  },
+  "baseline": {
+    "state": "completed",
+    "verdict": "tests_failed",
+    "test_summary": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "deselected": 0,
+      "errors": 0
+    }
+  },
+  "repair": {
+    "verdict": "llm_error",
+    "verified": false,
+    "policy_ok": null,
+    "reproduced_before": null,
+    "repro_passes_after": null,
+    "regression_green": null,
+    "retrieval_mode": "hybrid",
+    "model_provider": null,
+    "model_calls": 1,
+    "model_usage": {
+      "provider": "openrouter",
+      "model": "openrouter/recursive/flint-v1.1:free",
+      "requests": 1,
+      "successful_responses": 0,
+      "actual_prompt_tokens": null,
+      "actual_completion_tokens": null,
+      "estimated_prompt_tokens": 3419,
+      "latency_ms": 208003,
+      "reported_cost_usd": null,
+      "cost_reporting_complete": false,
+      "error_categories": [
+        "malformed_response"
+      ],
+      "total_token_budget": 15000
+    },
+    "candidate_sha256": null,
+    "reason": "The configured proposal engine failed (OpenRouterRequestError; rag_workflow.py:255:run,openrouter_client.py:91:complete); check its configuration and provider status.",
+    "failure_reason": null
+  },
+  "candidate_patch_present": false,
+  "candidate_artifact": null,
+  "candidate_artifact_exists": false,
+  "original_digest_before": "cdbf7e34157b912b007f7a5bfeee8037c7cae9cce691827c13a66e8811aad095",
+  "original_digest_after": "cdbf7e34157b912b007f7a5bfeee8037c7cae9cce691827c13a66e8811aad095"
+}

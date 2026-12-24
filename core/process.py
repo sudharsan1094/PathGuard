@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 import threading
+import time
 from dataclasses import dataclass
 
 
@@ -14,11 +15,13 @@ class ProcessResult:
     timed_out: bool = False
     stdout_truncated: bool = False
     stderr_truncated: bool = False
+    cancelled: bool = False
 
 
 def run_bounded(command: list[str], *, cwd=None, input_data: bytes | None = None,
                 timeout: int = 15, max_output: int = 16_000,
-                env: dict[str, str] | None = None) -> ProcessResult:
+                env: dict[str, str] | None = None,
+                cancel_event: threading.Event | None = None) -> ProcessResult:
     """Drain child pipes while retaining at most max_output bytes from each stream."""
     kwargs = {}
     if os.name == "nt":
@@ -48,15 +51,26 @@ def run_bounded(command: list[str], *, cwd=None, input_data: bytes | None = None
             process.stdin.close()
         except BrokenPipeError:
             pass
-    timed_out = False
-    try:
-        process.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        process.kill()
+    timed_out = cancelled = False
+    deadline = time.monotonic() + timeout
+    while process.poll() is None:
+        if cancel_event is not None and cancel_event.is_set():
+            cancelled = True
+            process.kill()
+            break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            timed_out = True
+            process.kill()
+            break
+        try:
+            process.wait(timeout=min(0.1, remaining))
+        except subprocess.TimeoutExpired:
+            continue
+    if process.poll() is None:
         process.wait()
     for reader in readers:
         reader.join()
     return ProcessResult(None if timed_out else process.returncode,
                          bytes(collected["stdout"]), bytes(collected["stderr"]), timed_out,
-                         truncated["stdout"], truncated["stderr"])
+                         truncated["stdout"], truncated["stderr"], cancelled)

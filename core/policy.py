@@ -16,6 +16,9 @@ _PROTECTED = {"conftest.py", "pytest.ini", "tox.ini", "setup.cfg", "setup.py",
               "package.json", "package-lock.json", "makefile", "docker-compose.yml",
               "docker-compose.yaml", ".gitignore", ".gitattributes"}
 _CI_DIRS = {".github", ".gitlab", ".circleci"}
+_SOURCE_SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".java",
+                    ".c", ".h", ".cc", ".cpp", ".hpp", ".cs", ".rb", ".php",
+                    ".swift", ".kt"}
 
 
 @dataclass(frozen=True)
@@ -65,6 +68,8 @@ def _protected(path: PurePosixPath) -> str | None:
         return "CI configuration cannot be modified"
     if name in _PROTECTED or name.startswith(("requirements", "dockerfile")):
         return "build, dependency and tooling files cannot be modified"
+    if path.suffix.lower() not in _SOURCE_SUFFIXES:
+        return "only application source-code files can be modified"
     return None
 
 

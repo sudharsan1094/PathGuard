@@ -1,0 +1,576 @@
+{
+  "dataset": "PathGuard code search smoke evaluation",
+  "model": "nomic-ai/CodeRankEmbed",
+  "revision": "3c4b60807d71f79b43f3c4363786d9493691f8b1",
+  "device": "cpu",
+  "python": "3.12.0",
+  "chunks": 10,
+  "queries": 8,
+  "embedding_dimension": 768,
+  "batch_size": 4,
+  "cached_model_load_seconds": 9.618667,
+  "document_embedding_seconds": 0.703242,
+  "document_embeddings_per_second": 14.22,
+  "methods": {
+    "semantic": {
+      "hit_at_1": "7/8",
+      "hit_at_3": "8/8",
+      "mrr": 0.9167,
+      "median_query_seconds": 0.055511
+    },
+    "keyword": {
+      "hit_at_1": "7/8",
+      "hit_at_3": "7/8",
+      "mrr": 0.875,
+      "median_query_seconds": 0.000108
+    },
+    "hybrid": {
+      "hit_at_1": "7/8",
+      "hit_at_3": "8/8",
+      "mrr": 0.9167,
+      "median_query_seconds": 0.05367
+    }
+  },
+  "per_query": [
+    {
+      "query": "Where is the HMAC signature checked when decoding a bearer token?",
+      "expected": [
+        {
+          "file_path": "src/auth/jwt.py",
+          "symbol_name": "decode_access_token"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            },
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/logging/redaction.py",
+              "symbol_name": "redact_authorization_header"
+            }
+          ],
+          "query_seconds": 0.057623
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            },
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            }
+          ],
+          "query_seconds": 0.000141
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            },
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/logging/redaction.py",
+              "symbol_name": "redact_authorization_header"
+            }
+          ],
+          "query_seconds": 0.052476
+        }
+      }
+    },
+    {
+      "query": "refresh_session_cookie",
+      "expected": [
+        {
+          "file_path": "src/auth/session.py",
+          "symbol_name": "refresh_session_cookie"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/auth/session.py",
+              "symbol_name": "refresh_session_cookie"
+            },
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            },
+            {
+              "file_path": "src/cache/profile_cache.py",
+              "symbol_name": "invalidate_profile_cache"
+            }
+          ],
+          "query_seconds": 0.047486
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/auth/session.py",
+              "symbol_name": "refresh_session_cookie"
+            }
+          ],
+          "query_seconds": 6.5e-05
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/auth/session.py",
+              "symbol_name": "refresh_session_cookie"
+            },
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            },
+            {
+              "file_path": "src/cache/profile_cache.py",
+              "symbol_name": "invalidate_profile_cache"
+            }
+          ],
+          "query_seconds": 0.050166
+        }
+      }
+    },
+    {
+      "query": "Which code evicts cached profile data for one user?",
+      "expected": [
+        {
+          "file_path": "src/cache/profile_cache.py",
+          "symbol_name": "invalidate_profile_cache"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/cache/profile_cache.py",
+              "symbol_name": "invalidate_profile_cache"
+            },
+            {
+              "file_path": "src/config/settings.py",
+              "symbol_name": "load_environment_settings"
+            },
+            {
+              "file_path": "src/logging/redaction.py",
+              "symbol_name": "redact_authorization_header"
+            }
+          ],
+          "query_seconds": 0.056833
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/cache/profile_cache.py",
+              "symbol_name": "invalidate_profile_cache"
+            },
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            },
+            {
+              "file_path": "src/config/settings.py",
+              "symbol_name": "load_environment_settings"
+            }
+          ],
+          "query_seconds": 0.000116
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/cache/profile_cache.py",
+              "symbol_name": "invalidate_profile_cache"
+            },
+            {
+              "file_path": "src/config/settings.py",
+              "symbol_name": "load_environment_settings"
+            },
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            }
+          ],
+          "query_seconds": 0.058802
+        }
+      }
+    },
+    {
+      "query": "Find the database connection pool class",
+      "expected": [
+        {
+          "file_path": "src/db/connection.py",
+          "symbol_name": "DatabaseConnectionPool"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "DatabaseConnectionPool"
+            },
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "get_database_connection"
+            },
+            {
+              "file_path": "src/http/errors.py",
+              "symbol_name": "map_exception_to_status"
+            }
+          ],
+          "query_seconds": 0.05419
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "DatabaseConnectionPool"
+            },
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "get_database_connection"
+            }
+          ],
+          "query_seconds": 0.000105
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "DatabaseConnectionPool"
+            },
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "get_database_connection"
+            },
+            {
+              "file_path": "src/http/errors.py",
+              "symbol_name": "map_exception_to_status"
+            }
+          ],
+          "query_seconds": 0.049692
+        }
+      }
+    },
+    {
+      "query": "invalid bearer token signature",
+      "expected": [
+        {
+          "file_path": "src/auth/jwt.py",
+          "symbol_name": "decode_access_token"
+        },
+        {
+          "file_path": "tests/test_jwt.py",
+          "symbol_name": "test_invalid_signature_error"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            },
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            }
+          ],
+          "query_seconds": 0.051671
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            }
+          ],
+          "query_seconds": 8.8e-05
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            },
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            }
+          ],
+          "query_seconds": 0.049142
+        }
+      }
+    },
+    {
+      "query": "Which requests retry on HTTP 429 and network timeouts?",
+      "expected": [
+        {
+          "file_path": "src/retry/policy.py",
+          "symbol_name": "should_retry_request"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            },
+            {
+              "file_path": "src/http/errors.py",
+              "symbol_name": "map_exception_to_status"
+            },
+            {
+              "file_path": "src/auth/session.py",
+              "symbol_name": "refresh_session_cookie"
+            }
+          ],
+          "query_seconds": 0.052586
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            },
+            {
+              "file_path": "src/http/errors.py",
+              "symbol_name": "map_exception_to_status"
+            }
+          ],
+          "query_seconds": 0.000111
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/retry/policy.py",
+              "symbol_name": "should_retry_request"
+            },
+            {
+              "file_path": "src/http/errors.py",
+              "symbol_name": "map_exception_to_status"
+            },
+            {
+              "file_path": "src/auth/session.py",
+              "symbol_name": "refresh_session_cookie"
+            }
+          ],
+          "query_seconds": 0.058391
+        }
+      }
+    },
+    {
+      "query": "Where are bearer tokens removed before logs are emitted?",
+      "expected": [
+        {
+          "file_path": "src/logging/redaction.py",
+          "symbol_name": "redact_authorization_header"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            },
+            {
+              "file_path": "src/logging/redaction.py",
+              "symbol_name": "redact_authorization_header"
+            }
+          ],
+          "query_seconds": 0.063623
+        },
+        "keyword": {
+          "expected_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "top_3": [
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            }
+          ],
+          "query_seconds": 0.000112
+        },
+        "hybrid": {
+          "expected_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_jwt.py",
+              "symbol_name": "test_invalid_signature_error"
+            },
+            {
+              "file_path": "src/auth/jwt.py",
+              "symbol_name": "decode_access_token"
+            },
+            {
+              "file_path": "src/logging/redaction.py",
+              "symbol_name": "redact_authorization_header"
+            }
+          ],
+          "query_seconds": 0.056399
+        }
+      }
+    },
+    {
+      "query": "Which helper loads application settings from environment variables?",
+      "expected": [
+        {
+          "file_path": "src/config/settings.py",
+          "symbol_name": "load_environment_settings"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/config/settings.py",
+              "symbol_name": "load_environment_settings"
+            },
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "get_database_connection"
+            },
+            {
+              "file_path": "src/http/errors.py",
+              "symbol_name": "map_exception_to_status"
+            }
+          ],
+          "query_seconds": 0.057311
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/config/settings.py",
+              "symbol_name": "load_environment_settings"
+            }
+          ],
+          "query_seconds": 0.000104
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "src/config/settings.py",
+              "symbol_name": "load_environment_settings"
+            },
+            {
+              "file_path": "src/db/connection.py",
+              "symbol_name": "get_database_connection"
+            },
+            {
+              "file_path": "src/http/errors.py",
+              "symbol_name": "map_exception_to_status"
+            }
+          ],
+          "query_seconds": 0.054864
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "The corpus is synthetic and contains only a few hand-written chunks.",
+    "The result measures this retrieval stack and machine only; it is not a production recall or latency guarantee."
+  ]
+}

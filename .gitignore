@@ -1,10 +1,21 @@
 # Python
 .venv/
+venv/
+env/
 __pycache__/
 *.py[cod]
 *.egg-info/
 dist/
 build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+coverage.xml
+htmlcov/
+*.log
 
 # Environment and secrets
 .env
@@ -13,8 +24,12 @@ build/
 
 # Execution data
 runs/
+.pathguard/
 *.sqlite
 *.sqlite3
+*.db
+*.db-wal
+*.db-shm
 
 # Benchmark repositories
 target_repos/

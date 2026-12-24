@@ -19,6 +19,12 @@ class LLMCallRecord:
     attempts: int = 1
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    estimated_prompt_tokens: int | None = None
+    cost_usd: float | None = None
+    success: bool = True
+    error_category: str | None = None
+    finish_reason: str | None = None
+    reasoning_tokens: int | None = None
 
 
 def _build_client(api_key: str, timeout_s: int) -> tuple[Any, Any]:
@@ -41,6 +47,7 @@ def _retryable(error: BaseException) -> bool:
 class GeminiClient:
     def __init__(self, model: str | None = None, temperature: float = 0.1, *,
                  api_key: str | None = None, timeout_s: int = 60, max_retries: int = 4,
+                 max_output_tokens: int = 3000, max_input_tokens: int = 12000,
                  client: Any = None, types: Any = None,
                  sleep: Callable[[float], None] = time.sleep):
         from dotenv import load_dotenv
@@ -58,12 +65,19 @@ class GeminiClient:
         self.client, self.types = client, types
         self.temperature = temperature
         self.max_retries = max(0, max_retries)
+        self.max_output_tokens = max_output_tokens
+        self.max_input_tokens = max_input_tokens
         self._sleep = sleep
         self.calls: list[LLMCallRecord] = []
 
     def complete(self, system: str, user: str, schema: dict | None = None) -> str:
+        if (len(system) + len(user) + 2) // 3 > self.max_input_tokens:
+            raise ValueError("Gemini input-token budget exceeded.")
+        if len(self.calls) >= self.max_retries + 1:
+            raise RuntimeError("Gemini per-client call budget exhausted.")
         started = time.perf_counter()
-        config: dict[str, Any] = {"system_instruction": system, "temperature": self.temperature}
+        config: dict[str, Any] = {"system_instruction": system, "temperature": self.temperature,
+                                  "max_output_tokens": self.max_output_tokens}
         if schema is not None:
             config["response_mime_type"] = "application/json"
             config["response_json_schema"] = schema
@@ -76,6 +90,12 @@ class GeminiClient:
                 break
             except Exception as error:
                 if attempt > self.max_retries or not _retryable(error):
+                    self.calls.append(LLMCallRecord(
+                        model=self.model,
+                        latency_ms=int((time.perf_counter() - started) * 1000),
+                        attempts=attempt,
+                        estimated_prompt_tokens=(len(system) + len(user) + 2) // 3,
+                    ))
                     raise
                 self._sleep(min(30.0, 2 ** (attempt - 1)) + random.uniform(0, 0.5))
         text = getattr(response, "text", None)
@@ -85,7 +105,9 @@ class GeminiClient:
         self.calls.append(LLMCallRecord(
             model=self.model, latency_ms=int((time.perf_counter() - started) * 1000),
             attempts=attempt, prompt_tokens=getattr(usage, "prompt_token_count", None),
-            completion_tokens=getattr(usage, "candidates_token_count", None)))
+            completion_tokens=getattr(usage, "candidates_token_count", None),
+            estimated_prompt_tokens=(len(system) + len(user) + 2) // 3
+            if getattr(usage, "prompt_token_count", None) is None else None))
         return text
 
 
