@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 
 export default defineConfig({
+  define: { __PATHGUARD_DATA_MODE__: JSON.stringify("demo_fixture") },
   plugins: [react()],
   test: {
     environment: "jsdom",

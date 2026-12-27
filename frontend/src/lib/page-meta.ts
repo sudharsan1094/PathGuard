@@ -1,6 +1,8 @@
+import { pathguard } from "@/lib/pathguard/client";
+
 /** Title and share tags for one page. */
 export function pageMeta(page: string, description: string) {
-  const title = `${page} | PathGuard demo`;
+  const title = `${page} | PathGuard${pathguard.capabilities.dataSource === "demo_fixture" ? " demo" : ""}`;
   return {
     meta: [
       { title },

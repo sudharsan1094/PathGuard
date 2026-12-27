@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { apiClient } from "@/lib/pathguard/api-client";
 
 import { PageFrame } from "@/components/pathguard/page-frame";
 import { PageHeading } from "@/components/pathguard/page-heading";
@@ -13,6 +15,13 @@ export const Route = createFileRoute("/settings")({
 function SettingsPage() {
   const { dataSource, liveRepair } = pathguard.capabilities;
   const isDemo = dataSource === "demo_fixture";
+  const readiness = useQuery({
+    queryKey: ["backend-readiness"],
+    queryFn: () => apiClient.getReadiness(),
+    enabled: !isDemo,
+    retry: 1,
+  });
+  const repairAvailable = isDemo ? liveRepair : readiness.data?.repairAvailable;
   const rows = [
     {
       label: "Data source",
@@ -23,15 +32,27 @@ function SettingsPage() {
     },
     {
       label: "Live repair",
-      value: liveRepair ? "Available" : "Unavailable",
-      detail: liveRepair
+      value: repairAvailable ? "Available" : "Unavailable",
+      detail: repairAvailable
         ? "New repair jobs can be started."
-        : "No repair service is connected, so new jobs cannot start.",
+        : "Provider repair is unavailable. API mode supports offline test and verification jobs.",
     },
   ];
   return (
     <PageFrame breadcrumbs={[{ label: "Settings" }]}>
-      <PageHeading title="Settings" detail="Nothing can be changed in the demo" />
+      <PageHeading
+        title="Settings"
+        detail={isDemo ? "Nothing can be changed in the demo" : "Local backend capabilities"}
+      />
+      {!isDemo && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          {readiness.isPending
+            ? "Checking backend…"
+            : readiness.isError
+              ? "Backend offline"
+              : `Backend connected · Docker ${readiness.data?.docker ? "ready" : "unavailable"} · Runner ${readiness.data?.runner ? "ready" : "unavailable"}`}
+        </p>
+      )}
       <dl className="mt-5 divide-y rounded-md border bg-card">
         {rows.map((row) => (
           <div

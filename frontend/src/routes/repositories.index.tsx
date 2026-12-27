@@ -6,6 +6,8 @@ import { PageFrame } from "@/components/pathguard/page-frame";
 import { PageHeading } from "@/components/pathguard/page-heading";
 import { pageMeta } from "@/lib/page-meta";
 import { repairJobsQuery, repositoriesQuery } from "@/lib/pathguard/queries";
+import { pathguard } from "@/lib/pathguard/client";
+import { ApiWorkflow } from "@/components/pathguard/api-workflow";
 
 export const Route = createFileRoute("/repositories/")({
   loader: async ({ context }) => {
@@ -29,7 +31,15 @@ function RepositoriesPage() {
   });
   return (
     <PageFrame breadcrumbs={[{ label: "Repositories" }]}>
-      <PageHeading title="Repositories" detail="Sample repositories from the demo fixture" />
+      <PageHeading
+        title="Repositories"
+        detail={
+          pathguard.capabilities.dataSource === "api"
+            ? "Imported repository snapshots"
+            : "Sample repositories from the demo fixture"
+        }
+      />
+      {pathguard.capabilities.dataSource === "api" && <ApiWorkflow />}
       <ul className="mt-5 divide-y rounded-md border bg-card">
         {repositories.map((repository) => (
           <li key={repository.id}>

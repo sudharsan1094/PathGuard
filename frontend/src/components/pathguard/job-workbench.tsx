@@ -64,8 +64,12 @@ function NotStarted({ title, children }: { title: string; children: ReactNode })
         )
       }
     >
-      {children} This job has not started
-      {liveRepair ? "." : ", and live repair is unavailable in the demo."}
+      {children}{" "}
+      {pathguard.capabilities.dataSource === "demo_fixture"
+        ? liveRepair
+          ? "This job has not started."
+          : "Live repair is unavailable in the demo."
+        : "The backend has not provided this evidence."}
     </EmptyState>
   );
 }
@@ -124,8 +128,13 @@ export function JobWorkbench({
       <div className="space-y-3">
         <PageHeading
           title={job.title}
-          detail={`${job.repository.name} · ${job.repository.language}`}
+          detail={`${job.status === "verified" ? "Verified" : job.status.replaceAll("_", " ")} · ${job.repository.name} · ${job.repository.language}`}
         />
+        {pathguard.capabilities.dataSource === "api" && (
+          <p className="break-all text-xs text-muted-foreground">
+            Job {job.id} · {job.verdict?.replaceAll("_", " ")}
+          </p>
+        )}
         <Pipeline
           stages={job.stages}
           onOpenEvidence={(stage) => openEvidence(stageEvidence[stage])}

@@ -24,7 +24,8 @@ describe("demo patch", () => {
     const [file] = parseUnifiedDiff(job.patch!.unifiedDiff);
     const source = job.retrievedFiles
       .find((entry) => entry.path === file!.path)!
-      .source.split("\n");
+      .source.replace(/\r\n/g, "\n")
+      .split("\n");
     const oldLines = file!.hunks.flatMap((h) => h.lines).filter((line) => line.oldNumber !== null);
 
     expect(oldLines.length).toBeGreaterThan(0);

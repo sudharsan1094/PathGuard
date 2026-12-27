@@ -44,7 +44,7 @@ function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string 
 
 function DemoNotice() {
   const { dataSource, liveRepair } = pathguard.capabilities;
-  if (dataSource !== "demo_fixture" && liveRepair) return null;
+  if (dataSource !== "demo_fixture") return null;
   return (
     <div
       role="note"
@@ -77,7 +77,7 @@ export function PageFrame({
 }) {
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-card px-4 sm:gap-3 lg:px-8">
+      <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-2 border-b bg-card px-4 py-2 sm:gap-3 lg:px-8">
         <MobileMenu />
         <Breadcrumbs items={breadcrumbs} className="hidden lg:block" />
         {pathguard.capabilities.dataSource === "demo_fixture" && (
@@ -85,7 +85,7 @@ export function PageFrame({
             Demo
           </span>
         )}
-        {action && <div className="ml-auto shrink-0">{action}</div>}
+        {action && <div className="ml-auto min-w-0 max-w-full">{action}</div>}
       </header>
       <DemoNotice />
       <main id="main" tabIndex={-1} className="px-4 pb-12 pt-5 outline-hidden lg:px-8 lg:pt-7">

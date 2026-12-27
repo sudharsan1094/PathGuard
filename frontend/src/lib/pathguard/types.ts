@@ -12,7 +12,15 @@ export interface Stage {
   state: StageState;
 }
 
-export type JobStatus = "verified" | "not_started";
+export type JobStatus =
+  | "verified"
+  | "running"
+  | "failed"
+  | "cancelled"
+  | "not_started"
+  | "tests_passed"
+  | "tests_failed"
+  | "unavailable";
 
 export interface Repository {
   id: string;
@@ -50,7 +58,7 @@ export interface Verification {
   environment: { runtime: string; image: string; network: string } | null;
 }
 
-export type TestOutcome = "passed" | "failed";
+export type TestOutcome = "passed" | "failed" | "not_run";
 
 export interface TestResult {
   name: string;
@@ -83,6 +91,8 @@ export interface LogSection {
 }
 
 export interface RepairJob extends RepairJobSummary {
+  verdict?: string;
+  artifacts?: string[];
   stages: Stage[];
   patch: Patch | null;
   verification: Verification;
@@ -106,4 +116,57 @@ export interface PathGuardClient {
   listRepairJobs(filter?: { repositoryId?: string }): Promise<RepairJobSummary[]>;
   /** Resolves to null when the job does not exist. */
   getRepairJob(jobId: string): Promise<RepairJob | null>;
+}
+
+export interface BackendWorkflowClient extends PathGuardClient {
+  getReadiness(): Promise<{
+    online: boolean;
+    docker: boolean;
+    runner: boolean;
+    repairAvailable: boolean;
+    providers: string[];
+  }>;
+  importZip(file: File): Promise<SnapshotSummary>;
+  discoverGithub(login: string): Promise<GithubRepository[]>;
+  importGithub(owner: string, repo: string): Promise<SnapshotSummary>;
+  analyze(snapshotId: string): Promise<Record<string, unknown>>;
+  plan(
+    snapshotId: string,
+    input: {
+      bug_description: string;
+      expected_behavior?: string;
+      target_file?: string;
+      target_symbol?: string;
+    },
+  ): Promise<TestPlanResponse>;
+  submit(input: Record<string, unknown>): Promise<{ job_id: string; state: string }>;
+  cancel(jobId: string): Promise<{ job_id: string; state: string }>;
+  download(jobId: string, kind: "report" | "candidate_patch" | "manifest"): Promise<void>;
+}
+
+export interface SnapshotSummary {
+  snapshot_id: string;
+  digest: string;
+  file_count: number;
+  commit?: string;
+}
+export interface GithubRepository {
+  owner: string;
+  name: string;
+  default_branch: string;
+  private: boolean;
+}
+export interface TestPlanResponse {
+  snapshot_id: string;
+  plan: {
+    status: string;
+    strategy: string | null;
+    target_file: string | null;
+    target_symbol: string | null;
+    expected_behavior: string | null;
+    reproduction: Record<string, unknown> | null;
+    needs_input: string | null;
+    [key: string]: unknown;
+  };
+  repository: Record<string, number>;
 }

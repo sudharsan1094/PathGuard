@@ -5,6 +5,107 @@ copy. It requires the original reproduction to fail, the patched reproduction to
 regression suite to pass before it reports a repair as verified. It never applies a candidate to
 the original repository.
 
+## Repair workbench
+
+The React workbench connects to the local FastAPI service. Import a ZIP or a public GitHub
+repository, inspect the snapshot, describe the bug, review the suggested test plan, and run a
+test or verify a supplied unified diff. The job view shows the patch, test evidence, logs and
+verification checks. Completed jobs expose downloadable patch, report and manifest artifacts.
+The independent bundled demo is also available without a backend.
+
+See the [architecture diagrams](docs/architecture.md), [frontend guide](frontend/README.md),
+[API contract](docs/openapi.json) and [verification record](BACKEND_COMPLETION_REPORT.md).
+
+### Start on Windows
+
+Prerequisites are Python 3.12 (3.11 also supported), Git, Node.js 22.12 or newer, npm and Docker
+Desktop set to Linux containers. From the checkout root:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[api,rag,testgen,groq,dev]"
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker build -f sandbox/Dockerfile.runner -t pathguard-runner .
+python -m pip check
+```
+
+Replace the example operator token in the ignored `.env` with a private random value of at
+least 24 characters. Offline verification needs no model API key or embedding download.
+Start the backend with remote repair disabled:
+
+```powershell
+$env:PATHGUARD_API_ALLOW_REMOTE_REPAIR = 'false'
+pathguard-api
+```
+
+In a second PowerShell window from the checkout root:
+
+```powershell
+cd frontend
+npm ci
+$line = Get-Content ..\.env | Where-Object { $_ -match '^PATHGUARD_API_TOKEN=' } | Select-Object -First 1
+if (-not $line) { throw 'PATHGUARD_API_TOKEN is absent' }
+$env:PATHGUARD_API_TOKEN = $line.Substring($line.IndexOf('=') + 1).Trim().Trim('"').Trim("'")
+$env:PATHGUARD_FRONTEND_MODE = 'api'
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+Open [the workbench](http://127.0.0.1:5173/repositories). In a fresh terminal, run
+`npm run dev -- --host 127.0.0.1 --port 5174` from `frontend/` without the API-mode setting
+to open the [demo](http://127.0.0.1:5174). The token stays in the local proxy process.
+
+### Reproduce the TaskFlow verification
+
+The checked-in synthetic fixture contains the intentional application bug, six regression tests,
+a separate failing reproduction, and a reviewed candidate diff. Create a disposable ZIP containing
+the application and original regression suite. Supply the reproduction separately so its expected
+baseline failure does not enter the clean regression baseline.
+
+```powershell
+python -c "from pathlib import Path; from zipfile import ZipFile; r=Path('frontend/src/lib/pathguard/fixtures/taskflow'); z=ZipFile('TaskFlow.zip','w'); [z.write(p,p.relative_to(r)) for p in r.rglob('*.py') if p.name!='test_reproduction.py']; z.close()"
+```
+
+1. Upload `TaskFlow.zip` under Repositories and expand Repository analysis.
+2. Describe the status-only update bug and expected title preservation. Click Plan reproduction.
+3. Review the plan. For this scenario, supply the contents of
+   [test_reproduction.py](frontend/src/lib/pathguard/fixtures/taskflow/tests/test_reproduction.py)
+   in the reproduction source field.
+4. Paste the [reviewed diff](frontend/src/lib/pathguard/fixtures/taskflow/status-update-title.patch)
+   and click Verify supplied patch. Polling finishes when the job reaches a terminal state.
+5. Check the failed baseline, passing patched reproduction and passing regression suite, then
+   download the three evidence artifacts.
+
+The expected result is two baseline failures, one passing patched reproduction, six passing original
+regressions and seven passing tests in the patched suite. Live model-generated repair remains
+unverified.
+
+![Synthetic TaskFlow import and planning](docs/screenshots/taskflow-planning.png)
+![Verified supplied TaskFlow patch and independent checks](docs/screenshots/taskflow-verified.png)
+![TaskFlow verification at a 390px mobile viewport](docs/screenshots/taskflow-mobile.png)
+
+### Frontend checks and troubleshooting
+
+```powershell
+cd frontend
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+- Backend offline: check `pathguard-api` and the matching token in the frontend server environment.
+- Docker unavailable: start Docker Desktop, wait for `docker info` and build the runner image.
+- Planning needs input: specify the expected behavior or paste a focused pytest reproduction.
+- Missing test dependencies: build a runner with the required pinned dependencies.
+- A rejected or failed patch is evidence of unsuccessful verification. Inspect the job logs and report.
+- Live repair unavailable: offline test and verification jobs remain supported. The optional Groq
+  account and administrative gates must be satisfied before provider calls.
+
+API mode is for a trusted local operator. A remotely hosted frontend needs an authenticated
+server-side gateway. Browser-local history tracks imported snapshots and jobs, and an existing job
+can be opened by ID.
+
 ## Features
 
 - FastAPI and MCP interfaces for repository import, analysis, test planning, verification and repair.
@@ -324,7 +425,7 @@ Invoke-RestMethod -Uri ("http://127.0.0.1:8765" + $created.status_url) -Headers 
 Run the deterministic HTTP and MCP acceptance scenario with:
 
 ```powershell
-python scripts/smoke_backend_demo.py C:\Users\sudha\Downloads\PathGuard-Demo.zip
+python scripts/smoke_backend_demo.py .\PathGuard-Demo.zip
 ```
 
 It checks both Candidate A reproductions, Candidate B regression failure, a protected test patch,

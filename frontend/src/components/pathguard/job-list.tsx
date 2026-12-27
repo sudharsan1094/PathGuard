@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
 import type { RepairJobSummary } from "@/lib/pathguard/types";
+import { pathguard } from "@/lib/pathguard/client";
 
 export function JobList({ jobs }: { jobs: RepairJobSummary[] }) {
   return (
@@ -34,7 +35,9 @@ export function JobList({ jobs }: { jobs: RepairJobSummary[] }) {
                   ) : (
                     <Circle aria-hidden="true" className="size-3" />
                   )}
-                  {isVerified ? "Verified in fixture" : "Not started"}
+                  {isVerified && pathguard.capabilities.dataSource === "demo_fixture"
+                    ? "Verified in fixture"
+                    : job.status.replaceAll("_", " ")}
                 </span>
               </span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />

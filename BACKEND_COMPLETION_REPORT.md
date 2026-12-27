@@ -1,7 +1,7 @@
 # PathGuard Backend Completion Report
 
 **Date:** 23 December 2026
-**Checkout:** `C:\Workspace\PathGuard-workspace\bug-agent`
+**Checkout:** `<local checkout>`
 **Branch:** `feature/rag-v1`
 **Base revision:** `1701701298704e2dd755f5013bf2129b77e077e5`
 
@@ -176,11 +176,11 @@ outside the checkout under
 `%TEMP%\pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a\snap_d6eb9ca107e24efe9e8dbece72e01690\`.
 Representative files:
 
-- [Candidate A attempt manifest](</C:/Users/sudha/AppData/Local/Temp/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_2b4ae7d54c2649c2b97f995e3f049eed/attempt.json>)
-- [Candidate A exact patch](</C:/Users/sudha/AppData/Local/Temp/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_2b4ae7d54c2649c2b97f995e3f049eed/candidate.patch>)
-- [Candidate B regression report](</C:/Users/sudha/AppData/Local/Temp/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_11142faf8bef48caa80a8fb2c8f848b6/report.json>)
-- [Protected-file rejection report](</C:/Users/sudha/AppData/Local/Temp/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_b2baa46b4b604be388cdaa56dca19860/report.json>)
-- [MCP Candidate A attempt manifest](</C:/Users/sudha/AppData/Local/Temp/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/mcp-a5de67db2fbb4908a7df2b817226a491/attempt.json>)
+- Candidate A attempt manifest (`%TEMP%/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_2b4ae7d54c2649c2b97f995e3f049eed/attempt.json`)
+- Candidate A exact patch (`%TEMP%/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_2b4ae7d54c2649c2b97f995e3f049eed/candidate.patch`)
+- Candidate B regression report (`%TEMP%/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_11142faf8bef48caa80a8fb2c8f848b6/report.json`)
+- Protected-file rejection report (`%TEMP%/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/job_b2baa46b4b604be388cdaa56dca19860/report.json`)
+- MCP Candidate A attempt manifest (`%TEMP%/pg-smoke-artifacts-6f1adfca907545618ab024428f93a75a/snap_d6eb9ca107e24efe9e8dbece72e01690/mcp-a5de67db2fbb4908a7df2b817226a491/attempt.json`)
 
 The report records original source digest and ZIP provenance, exact diff hash, runner/mode,
 policy decision, reproduction and regression evidence, and final status. Snapshot artifacts are
@@ -252,7 +252,7 @@ python -m pip install -e ".[api,dev,rag,mini-agent]"
 python -m pip check
 docker build --pull=false -f sandbox/Dockerfile.runner -t pathguard-runner .
 $env:PATHGUARD_API_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-python scripts/smoke_backend_demo.py C:\Users\sudha\Downloads\PathGuard-Demo.zip
+python scripts/smoke_backend_demo.py .\PathGuard-Demo.zip
 python scripts/export_openapi.py
 ```
 
@@ -758,3 +758,57 @@ Groq inference request has been sent in this phase.
   confirmations are false. No live TaskFlow patch or after-patch Docker result exists. Backend
   source changes can be committed and pushed, but live repair acceptance and frontend handoff remain
   blocked until those account conditions are verified and the bounded repair succeeds.
+
+## Final frontend integration and offline acceptance
+
+This final pass uses the existing FastAPI contract and the synthetic TaskFlow fixture. Live
+provider inference was disabled for the run. Offline functionality is ready for local use.
+
+- Branch: `feature/rag-v1`, fetched frontend baseline `00dcc398ee7ddca4c07e8f347d387183ce131d98`.
+- Python environment: `pip check` passed; full backend suite **180 passed, 2 skipped**.
+  The skips require symlink creation rights on Windows (core security and RAG ingestion).
+- Frontend: npm clean install, typecheck, lint, Vitest **8 passed**, demo and API-mode production
+  builds passed. The test-only jsdom dependency was upgraded from 20 to 28.1.0, resolving
+  parse5 8.1.1 and advisory [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84).
+  Both npm audit and npm audit --omit=dev report zero vulnerabilities. Node 22.12 remains supported.
+- Real Chrome browser with direct file input: ZIP upload, analysis, planning, explicit
+  reproduction review, job submission, polling, patch and test evidence, and artifact downloads
+  passed. The 1440px desktop and 390px mobile layouts were captured from the local workbench;
+  mobile document width was 390px. The independent demo rendered successfully.
+- Real Docker daemon 29.2.0 and existing pathguard-runner image were available.
+  The browser job `job_13dc98869db34bc0a8d528a2de4b9eb3` returned `completed`,
+  `verdict=verified`, `verified=true`, and all four verification flags true. The browser
+  URL and the API reported the same job ID.
+- The two separate baseline reproduction runs each failed one assertion; the patched
+  reproduction passed one test; the baseline suite passed its six regressions; the patched
+  suite passed all seven tests (six regressions and the reproduction). The fixture source and
+  regression tests remain unchanged. The disposable ZIP includes application and regression
+  source; the checked-in reproduction is supplied separately.
+- Real artifact downloads were opened, parsed and checked against the API SHA-256 values:
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Candidate patch | 657 | `7e7a4b3dc7eeb588f07a1ced6e9f9e857b648c0cd6a1567e76257a73bdc3fb27` |
+| Report | 16543 | `5c9154179e5d27564731190aee95164318833ff79af20b0e33fe5c7615e8d33d` |
+| Manifest | 7435 | `9a341dd00dfe34ae94634500443faedccfa25aef1f03dfa72c140960a1f72626` |
+
+- Browser test-only job `job_a6273a3df6584580a96fd4cf9c710c3a` returned `tests_failed`
+  for the intentional reproduction. Browser cancellation job
+  `job_0af347c3cda24f01aee68074045b3e10` reached `cancelled`. Browser protected-test
+  patch job `job_4f24c3850e4f47d6aab4fbc6c22ffbca` returned `policy_rejected` and
+  `verified=false`.
+- Public GitHub discovery returned 16 repositories for Pallets. A browser import of
+  `pallets/flask` returned 201 and displayed analysis of snapshot
+  `snap_fc34889abd2049fcb0391851db2c7bc3` with 235 files.
+- The unavailable-backend test used a local proxy targeting an unused port and displayed
+  Backend offline with a retry control. The browser bundle built in API mode did not contain
+  the configured operator token. The token remains server-side and the .env is ignored.
+- No Groq inference requests were made. Live model-generated repair remains unverified.
+  The successful TaskFlow result is supplied-patch verification, using the reviewed fixture diff.
+  The frontend is local-only and stores job/snapshot IDs in browser storage because the backend
+  has no listing endpoints. Test planning is conservative and may require a supplied reproduction.
+
+Screenshots: [planning](docs/screenshots/taskflow-planning.png),
+[verified patch](docs/screenshots/taskflow-verified.png), and
+[mobile verification](docs/screenshots/taskflow-mobile.png).
+See [architecture](docs/architecture.md) and [frontend setup](frontend/README.md).

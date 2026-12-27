@@ -43,7 +43,8 @@ export function parseUnifiedDiff(diff: string): DiffFile[] {
   let oldLeft = 0;
   let newLeft = 0;
 
-  for (const raw of diff.split("\n")) {
+  for (const input of diff.split("\n")) {
+    const raw = input.endsWith("\r") ? input.slice(0, -1) : input;
     if (file && hunk && (oldLeft > 0 || newLeft > 0)) {
       const sign = raw[0];
       const text = raw.slice(1);

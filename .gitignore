@@ -33,6 +33,7 @@ runs/
 
 # Benchmark repositories
 target_repos/
+TaskFlow.zip
 
 # IDE
 .vscode/

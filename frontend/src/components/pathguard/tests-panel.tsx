@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { PythonSource } from "./code";
 
 function Outcome({ outcome }: { outcome: TestOutcome }) {
+  if (outcome === "not_run") return <span className="text-muted-foreground">Not run</span>;
   const passed = outcome === "passed";
   const Icon = passed ? Check : X;
   return (

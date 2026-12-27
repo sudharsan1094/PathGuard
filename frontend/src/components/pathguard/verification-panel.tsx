@@ -3,6 +3,7 @@ import { Check, Container, Minus, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CheckOutcome, Verification } from "@/lib/pathguard/types";
 import { cn } from "@/lib/utils";
+import { pathguard } from "@/lib/pathguard/client";
 
 const outcomes: Record<CheckOutcome, { label: string; icon: LucideIcon; color: string }> = {
   passed: { label: "Passed", icon: Check, color: "text-diff-added-foreground" },
@@ -29,7 +30,9 @@ export function VerificationPanel({
         <h2 id="verification-title" className="text-base font-semibold">
           Verification
         </h2>
-        <p className="text-[13px] text-muted-foreground">Fixture results</p>
+        <p className="text-[13px] text-muted-foreground">
+          {pathguard.capabilities.dataSource === "api" ? "Backend results" : "Fixture results"}
+        </p>
       </div>
       <ul className="mt-3 divide-y border-y">
         {checks.map((check) => {
