@@ -1,0 +1,86 @@
+{
+  "projects": 3,
+  "passed_expectations": true,
+  "docker_network_disabled": true,
+  "outcomes": [
+    {
+      "project": "utility_sort",
+      "strategy": "hypothesis",
+      "expected": "generated property catches duplicate loss",
+      "status": "failed",
+      "summary": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "deselected": 0,
+        "errors": 0
+      },
+      "nodeids": [
+        "test_pathguard_sort_property.py::test_pathguard_sort_properties"
+      ],
+      "failure_evidence": {
+        "stdout_tail": "F                                                                        [100%]\n\n=================================== FAILURES ===================================\n________________________ test_pathguard_sort_properties ________________________\n\n    @settings(max_examples=40, derandomize=True, database=None, deadline=1000)\n>   @given(values=st.lists(st.integers(min_value=-1000000, max_value=1000000), max_size=50))\n                   ^^^\n\ntest_pathguard_sort_property.py:8: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nvalues = [0, 0]\n\n    @settings(max_examples=40, derandomize=True, database=None, deadline=1000)\n    @given(values=st.lists(st.integers(min_value=-1000000, max_value=1000000), max_size=50))\n    def test_pathguard_sort_properties(values):\n        before = list(values)\n        result = _target(values)\n>       assert result == sorted(before)\nE       assert [0] == [0, 0]\nE         \nE         Right contains one more item: 0\nE         Use -v to get more diff\nE       Failing test case: test_pathguard_sort_properties(\nE           values=[0, 0],\nE       )\n\ntest_pathguard_sort_property.py:12: AssertionError\n=========================== short test summary info ============================\nFAILED test_pathguard_sort_property.py::test_pathguard_sort_properties - asse...\n1 failed in 0.25s",
+        "stderr_tail": "",
+        "failed_events": [
+          {
+            "nodeid": "test_pathguard_sort_property.py::test_pathguard_sort_properties",
+            "phase": "call",
+            "outcome": "failed",
+            "failure_category": "assertion"
+          }
+        ]
+      }
+    },
+    {
+      "project": "partial_update",
+      "strategy": "existing_pytest",
+      "expected": "existing contract test catches reset title",
+      "status": "failed",
+      "summary": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "deselected": 0,
+        "errors": 0
+      },
+      "nodeids": [
+        "tests/test_update_task.py::test_update_only_status_preserves_title"
+      ],
+      "failure_evidence": {
+        "stdout_tail": "F                                                                        [100%]\n\n=================================== FAILURES ===================================\n___________________ test_update_only_status_preserves_title ____________________\n\n    def test_update_only_status_preserves_title():\n        original = {'title': 'Keep this title', 'status': 'open'}\n>       assert update_task(original, {'status': 'done'}) == {\n            'title': 'Keep this title', 'status': 'done'}\nE       AssertionError: assert {'title': 'De...atus': 'done'} == {'title': 'Ke...atus': 'done'}\nE         \nE         Omitting 1 identical items, use -vv to show\nE         Differing items:\nE         {'title': 'Default title'} != {'title': 'Keep this title'}\nE         Use -v to get more diff\n\ntests/test_update_task.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_update_task.py::test_update_only_status_preserves_title - A...\n1 failed in 0.09s",
+        "stderr_tail": "",
+        "failed_events": [
+          {
+            "nodeid": "tests/test_update_task.py::test_update_only_status_preserves_title",
+            "phase": "call",
+            "outcome": "failed",
+            "failure_category": "assertion"
+          }
+        ]
+      }
+    },
+    {
+      "project": "fastapi_service",
+      "strategy": "schemathesis",
+      "expected": "OpenAPI operation conformance test passes",
+      "status": "passed",
+      "summary": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "deselected": 0,
+        "errors": 0
+      },
+      "nodeids": [
+        "test_pathguard_api.py::test_pathguard_selected_asgi_operation[GET /items/{item_id}]"
+      ],
+      "failure_evidence": null
+    }
+  ]
+}

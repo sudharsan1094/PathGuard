@@ -1,0 +1,1615 @@
+{
+  "dataset": "PathGuard three-project code retrieval evaluation",
+  "model": "nomic-ai/CodeRankEmbed",
+  "revision": "3c4b60807d71f79b43f3c4363786d9493691f8b1",
+  "device": "cpu",
+  "python": "3.12.0",
+  "chunks": 17,
+  "queries": 21,
+  "embedding_dimension": 768,
+  "batch_size": 4,
+  "torch_threads": 4,
+  "cached_model_load_seconds": 10.773227,
+  "document_embedding_seconds": 145.63535,
+  "document_embeddings_per_second": 0.117,
+  "repositories": 3,
+  "peak_observed_rss_mib": null,
+  "estimated_query_input_tokens_total": 293,
+  "by_split": {
+    "held_out": {
+      "semantic": {
+        "hit_at_1": "8/9",
+        "hit_at_3": "9/9",
+        "mrr": 0.9259,
+        "median_query_seconds": 0.119224
+      },
+      "keyword": {
+        "hit_at_1": "7/9",
+        "hit_at_3": "7/9",
+        "mrr": 0.8056,
+        "median_query_seconds": 0.000199
+      },
+      "hybrid": {
+        "hit_at_1": "8/9",
+        "hit_at_3": "9/9",
+        "mrr": 0.9259,
+        "median_query_seconds": 0.121776
+      }
+    },
+    "tune": {
+      "semantic": {
+        "hit_at_1": "11/12",
+        "hit_at_3": "11/12",
+        "mrr": 0.9286,
+        "median_query_seconds": 0.124467
+      },
+      "keyword": {
+        "hit_at_1": "9/12",
+        "hit_at_3": "10/12",
+        "mrr": 0.8153,
+        "median_query_seconds": 0.000184
+      },
+      "hybrid": {
+        "hit_at_1": "9/12",
+        "hit_at_3": "11/12",
+        "mrr": 0.8333,
+        "median_query_seconds": 0.120145
+      }
+    }
+  },
+  "methods": {
+    "semantic": {
+      "hit_at_1": "19/21",
+      "hit_at_3": "20/21",
+      "mrr": 0.9274,
+      "median_query_seconds": 0.121604
+    },
+    "keyword": {
+      "hit_at_1": "16/21",
+      "hit_at_3": "17/21",
+      "mrr": 0.8111,
+      "median_query_seconds": 0.00019
+    },
+    "hybrid": {
+      "hit_at_1": "17/21",
+      "hit_at_3": "20/21",
+      "mrr": 0.873,
+      "median_query_seconds": 0.12019
+    }
+  },
+  "per_query": [
+    {
+      "query": "Which service commits a new task then refreshes it from the database?",
+      "repository_id": "taskflow",
+      "bug_family": "create-delete",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "create_task"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.13228
+        },
+        "keyword": {
+          "expected_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "get_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "list_tasks"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            }
+          ],
+          "query_seconds": 0.000227
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "get_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.117822
+        }
+      }
+    },
+    {
+      "query": "delete_task",
+      "repository_id": "taskflow",
+      "bug_family": "create-delete",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "delete_task"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "delete_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.102629
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "delete_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 7.6e-05
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "delete_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.093186
+        }
+      }
+    },
+    {
+      "query": "How are task records listed in stable identifier order?",
+      "repository_id": "taskflow",
+      "bug_family": "read-path",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "list_tasks"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "list_tasks"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "delete_task"
+            },
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            }
+          ],
+          "query_seconds": 0.12199
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "list_tasks"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            }
+          ],
+          "query_seconds": 0.000184
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "list_tasks"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "delete_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            }
+          ],
+          "query_seconds": 0.172644
+        }
+      }
+    },
+    {
+      "query": "Retrieve one Task ORM row by primary key and return None if absent",
+      "repository_id": "taskflow",
+      "bug_family": "read-path",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "get_task"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "get_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "delete_task"
+            }
+          ],
+          "query_seconds": 0.151992
+        },
+        "keyword": {
+          "expected_rank": 5,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "list_tasks"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "delete_task"
+            }
+          ],
+          "query_seconds": 0.000242
+        },
+        "hybrid": {
+          "expected_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "get_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "list_tasks"
+            }
+          ],
+          "query_seconds": 0.146686
+        }
+      }
+    },
+    {
+      "query": "test_update_only_status must retain title and description when status alone changes",
+      "repository_id": "taskflow",
+      "bug_family": "status-only-update",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "tests/test_update_task.py",
+          "symbol_name": "test_update_only_status"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.146641
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.000231
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.150207
+        }
+      }
+    },
+    {
+      "query": "Updating only a task status should preserve omitted fields",
+      "repository_id": "taskflow",
+      "bug_family": "status-only-update",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "app/routes/tasks.py",
+          "symbol_name": "update_task"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.119213
+        },
+        "keyword": {
+          "expected_rank": 4,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "top_3": [
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "create_task"
+            }
+          ],
+          "query_seconds": 0.00019
+        },
+        "hybrid": {
+          "expected_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.121776
+        }
+      }
+    },
+    {
+      "query": "HTTP PATCH route that sends the partial TaskUpdate into the service",
+      "repository_id": "taskflow",
+      "bug_family": "status-only-update",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "app/routes/tasks.py",
+          "symbol_name": "update_task"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.126279
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.000219
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "app/routes/tasks.py",
+              "symbol_name": "update_task"
+            },
+            {
+              "file_path": "tests/test_update_task.py",
+              "symbol_name": "test_update_only_status"
+            },
+            {
+              "file_path": "app/services/task_service.py",
+              "symbol_name": "update_task"
+            }
+          ],
+          "query_seconds": 0.119371
+        }
+      }
+    },
+    {
+      "query": "add two numbers",
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "add"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            }
+          ],
+          "query_seconds": 0.10151
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            }
+          ],
+          "query_seconds": 0.000102
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            }
+          ],
+          "query_seconds": 0.102437
+        }
+      }
+    },
+    {
+      "query": "Where does test_add verify 2 plus 3 is five?",
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.12853
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.000184
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.16225
+        }
+      }
+    },
+    {
+      "query": "negative add input arithmetic regression assertion",
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add_negative"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.094042
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            }
+          ],
+          "query_seconds": 0.000142
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            }
+          ],
+          "query_seconds": 0.102545
+        }
+      }
+    },
+    {
+      "query": "test_add_negative",
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add_negative"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.092238
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 9.9e-05
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.095255
+        }
+      }
+    },
+    {
+      "query": "function that returns the sum of two operands",
+      "repository_id": "demo-math",
+      "bug_family": "update-contract",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "add"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            }
+          ],
+          "query_seconds": 0.113708
+        },
+        "keyword": {
+          "expected_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "top_3": [],
+          "query_seconds": 0.000141
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            }
+          ],
+          "query_seconds": 0.117667
+        }
+      }
+    },
+    {
+      "query": "negative operand case expects the sum to equal one",
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add_negative"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.121604
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            }
+          ],
+          "query_seconds": 0.000158
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.125058
+        }
+      }
+    },
+    {
+      "query": "expected result of adding two positive integers in test_add",
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.110682
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.000199
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "test_add_negative"
+            },
+            {
+              "file_path": "test_math.py",
+              "symbol_name": "add"
+            }
+          ],
+          "query_seconds": 0.118989
+        }
+      }
+    },
+    {
+      "query": "Which job path runs the baseline reproduction twice before accepting a patch?",
+      "repository_id": "pathguard",
+      "bug_family": "execution-verification",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "api/service.py",
+          "symbol_name": "execute_job"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 7,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "top_3": [
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            },
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "api/snapshots.py",
+              "symbol_name": "_validate_member"
+            }
+          ],
+          "query_seconds": 0.126943
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            },
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "api/snapshots.py",
+              "symbol_name": "_validate_member"
+            }
+          ],
+          "query_seconds": 0.000224
+        },
+        "hybrid": {
+          "expected_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "top_3": [
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            },
+            {
+              "file_path": "api/snapshots.py",
+              "symbol_name": "_validate_member"
+            }
+          ],
+          "query_seconds": 0.1201
+        }
+      }
+    },
+    {
+      "query": "check_patch",
+      "repository_id": "pathguard",
+      "bug_family": "policy",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "core/policy.py",
+          "symbol_name": "check_patch"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            },
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            }
+          ],
+          "query_seconds": 0.106933
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            }
+          ],
+          "query_seconds": 0.000118
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            }
+          ],
+          "query_seconds": 0.12019
+        }
+      }
+    },
+    {
+      "query": "Reject zip members with parent traversal and unsafe Windows paths",
+      "repository_id": "pathguard",
+      "bug_family": "zip-security",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "api/snapshots.py",
+          "symbol_name": "_validate_member"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/snapshots.py",
+              "symbol_name": "_validate_member"
+            },
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            }
+          ],
+          "query_seconds": 0.309615
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/snapshots.py",
+              "symbol_name": "_validate_member"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            },
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            }
+          ],
+          "query_seconds": 0.000404
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/snapshots.py",
+              "symbol_name": "_validate_member"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            }
+          ],
+          "query_seconds": 0.25365
+        }
+      }
+    },
+    {
+      "query": "Where are query embeddings given the CodeRank search instruction prefix?",
+      "repository_id": "pathguard",
+      "bug_family": "retrieval",
+      "split": "tune",
+      "expected": [
+        {
+          "file_path": "rag/embeddings.py",
+          "symbol_name": "embed_queries"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "rag/embeddings.py",
+              "symbol_name": "embed_queries"
+            },
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            }
+          ],
+          "query_seconds": 0.223004
+        },
+        "keyword": {
+          "expected_rank": 4,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "top_3": [
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            }
+          ],
+          "query_seconds": 0.000271
+        },
+        "hybrid": {
+          "expected_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "rag/embeddings.py",
+              "symbol_name": "embed_queries"
+            },
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            }
+          ],
+          "query_seconds": 0.160689
+        }
+      }
+    },
+    {
+      "query": "Generate bounded deterministic Hypothesis cases for preserving keys omitted from mapping changes",
+      "repository_id": "pathguard",
+      "bug_family": "property-test",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "api/test_generation.py",
+          "symbol_name": "generate_test"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            },
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            }
+          ],
+          "query_seconds": 0.136838
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            },
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            }
+          ],
+          "query_seconds": 0.000238
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "core/policy.py",
+              "symbol_name": "check_patch"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            }
+          ],
+          "query_seconds": 0.137376
+        }
+      }
+    },
+    {
+      "query": "Fuse semantic and BM25 rankings with reciprocal rank fusion",
+      "repository_id": "pathguard",
+      "bug_family": "hybrid-retrieval",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "rag/retriever.py",
+          "symbol_name": "search"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            }
+          ],
+          "query_seconds": 0.112022
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            }
+          ],
+          "query_seconds": 0.000146
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            },
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            }
+          ],
+          "query_seconds": 0.126805
+        }
+      }
+    },
+    {
+      "query": "Background worker registers cancel state and executes queued API jobs",
+      "repository_id": "pathguard",
+      "bug_family": "job-cancellation",
+      "split": "held_out",
+      "expected": [
+        {
+          "file_path": "api/app.py",
+          "symbol_name": "worker_loop"
+        }
+      ],
+      "methods": {
+        "semantic": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            },
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "rag/embeddings.py",
+              "symbol_name": "embed_queries"
+            }
+          ],
+          "query_seconds": 0.119224
+        },
+        "keyword": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            },
+            {
+              "file_path": "api/test_generation.py",
+              "symbol_name": "generate_test"
+            }
+          ],
+          "query_seconds": 0.000202
+        },
+        "hybrid": {
+          "expected_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "top_3": [
+            {
+              "file_path": "api/app.py",
+              "symbol_name": "worker_loop"
+            },
+            {
+              "file_path": "rag/retriever.py",
+              "symbol_name": "search"
+            },
+            {
+              "file_path": "api/service.py",
+              "symbol_name": "execute_job"
+            }
+          ],
+          "query_seconds": 0.114804
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "The corpus is synthetic and contains only a few hand-written chunks.",
+    "The result measures this retrieval stack and machine only; it is not a production recall or latency guarantee."
+  ]
+}

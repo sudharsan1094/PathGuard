@@ -119,7 +119,8 @@ def test_sandbox_marks_subprocess_output_as_truncated(monkeypatch, settings, tmp
 
     monkeypatch.setattr("core.sandbox.run_bounded", fake_run)
     result = DockerSandbox(config)._run_container(tmp_path, [], [], 10, 0.0)
-    assert result.status == "failed"
+    assert result.status == "error"
+    assert "structured pytest evidence" in result.detail
     assert result.truncated
 
 

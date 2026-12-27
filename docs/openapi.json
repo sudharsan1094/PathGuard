@@ -1,0 +1,1094 @@
+{
+  "components": {
+    "schemas": {
+      "Body_upload_zip_v1_snapshots_zip_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_zip_v1_snapshots_zip_post",
+        "type": "object"
+      },
+      "ExistingNode": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "existing_node",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "node_id"
+        ],
+        "title": "ExistingNode",
+        "type": "object"
+      },
+      "GitHubSnapshotRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Owner",
+            "type": "string"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "repo": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Repo",
+            "type": "string"
+          },
+          "subdirectory": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdirectory"
+          }
+        },
+        "required": [
+          "owner",
+          "repo"
+        ],
+        "title": "GitHubSnapshotRequest",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "JobRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_remote": {
+            "default": false,
+            "title": "Allow Remote",
+            "type": "boolean"
+          },
+          "bug_description": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Bug Description",
+            "type": "string"
+          },
+          "candidate_patch": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Patch"
+          },
+          "mode": {
+            "enum": [
+              "test",
+              "verify",
+              "repair"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "proposer": {
+            "default": "none",
+            "enum": [
+              "none",
+              "llm",
+              "gemini",
+              "groq",
+              "mini-agent"
+            ],
+            "title": "Proposer",
+            "type": "string"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gemini",
+                  "groq"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "reproduction": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "existing_node": "#/components/schemas/ExistingNode",
+                    "mapping_update_property": "#/components/schemas/MappingUpdateProperty",
+                    "python_call": "#/components/schemas/PythonCall",
+                    "schemathesis_operation": "#/components/schemas/SchemathesisOperation",
+                    "sorted_list_property": "#/components/schemas/SortedListProperty",
+                    "test_source": "#/components/schemas/TestSource"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PythonCall"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TestSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExistingNode"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MappingUpdateProperty"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SortedListProperty"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SchemathesisOperation"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reproduction"
+          },
+          "runner": {
+            "const": "python-pytest",
+            "default": "python-pytest",
+            "title": "Runner",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "pattern": "^snap_[0-9a-f]{32}$",
+            "title": "Snapshot Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "mode"
+        ],
+        "title": "JobRequest",
+        "type": "object"
+      },
+      "MappingUpdateProperty": {
+        "additionalProperties": false,
+        "description": "Generate a bounded property test for an explicitly stated mapping update contract.",
+        "properties": {
+          "function": {
+            "maxLength": 128,
+            "pattern": "^[A-Za-z_]\\w*$",
+            "title": "Function",
+            "type": "string"
+          },
+          "kind": {
+            "const": "mapping_update_property",
+            "title": "Kind",
+            "type": "string"
+          },
+          "module": {
+            "maxLength": 240,
+            "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*$",
+            "title": "Module",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "module",
+          "function"
+        ],
+        "title": "MappingUpdateProperty",
+        "type": "object"
+      },
+      "PythonCall": {
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "items": {},
+            "maxItems": 32,
+            "title": "Args",
+            "type": "array"
+          },
+          "expected": {
+            "title": "Expected"
+          },
+          "function": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Function",
+            "type": "string"
+          },
+          "kind": {
+            "const": "python_call",
+            "title": "Kind",
+            "type": "string"
+          },
+          "kwargs": {
+            "additionalProperties": true,
+            "maxProperties": 32,
+            "title": "Kwargs",
+            "type": "object"
+          },
+          "module": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Module",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "module",
+          "function",
+          "expected"
+        ],
+        "title": "PythonCall",
+        "type": "object"
+      },
+      "SchemathesisOperation": {
+        "additionalProperties": false,
+        "description": "Exercise one explicitly selected ASGI operation from its generated OpenAPI schema.",
+        "properties": {
+          "app_attribute": {
+            "maxLength": 128,
+            "pattern": "^[A-Za-z_]\\w*$",
+            "title": "App Attribute",
+            "type": "string"
+          },
+          "app_module": {
+            "maxLength": 240,
+            "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*$",
+            "title": "App Module",
+            "type": "string"
+          },
+          "kind": {
+            "const": "schemathesis_operation",
+            "title": "Kind",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 300,
+            "pattern": "^/[A-Za-z0-9_./{}-]*$",
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "app_module",
+          "app_attribute",
+          "method",
+          "path"
+        ],
+        "title": "SchemathesisOperation",
+        "type": "object"
+      },
+      "SortedListProperty": {
+        "additionalProperties": false,
+        "description": "Generate mathematical sort invariants for a one-argument integer-list function.",
+        "properties": {
+          "assert_input_immutable": {
+            "default": false,
+            "title": "Assert Input Immutable",
+            "type": "boolean"
+          },
+          "function": {
+            "maxLength": 128,
+            "pattern": "^[A-Za-z_]\\w*$",
+            "title": "Function",
+            "type": "string"
+          },
+          "input_parameter": {
+            "maxLength": 128,
+            "pattern": "^[A-Za-z_]\\w*$",
+            "title": "Input Parameter",
+            "type": "string"
+          },
+          "kind": {
+            "const": "sorted_list_property",
+            "title": "Kind",
+            "type": "string"
+          },
+          "module": {
+            "maxLength": 240,
+            "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*$",
+            "title": "Module",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "module",
+          "function",
+          "input_parameter"
+        ],
+        "title": "SortedListProperty",
+        "type": "object"
+      },
+      "TestPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bug_description": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Bug Description",
+            "type": "string"
+          },
+          "expected_behavior": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Behavior"
+          },
+          "target_file": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target File"
+          },
+          "target_symbol": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Symbol"
+          }
+        },
+        "required": [
+          "bug_description"
+        ],
+        "title": "TestPlanRequest",
+        "type": "object"
+      },
+      "TestSource": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "kind": {
+            "const": "test_source",
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "filename",
+          "source"
+        ],
+        "title": "TestSource",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "PathGuard API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/v1/capabilities": {
+      "get": {
+        "operationId": "capabilities_v1_capabilities_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Capabilities"
+      }
+    },
+    "/v1/github/users/{login}/repos": {
+      "get": {
+        "operationId": "github_repos_v1_github_users__login__repos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "login",
+            "required": true,
+            "schema": {
+              "title": "Login",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Github Repos"
+      }
+    },
+    "/v1/jobs": {
+      "post": {
+        "operationId": "submit_job_v1_jobs_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Job"
+      }
+    },
+    "/v1/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_job_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Job"
+      }
+    },
+    "/v1/jobs/{job_id}/artifacts/{kind}": {
+      "get": {
+        "operationId": "artifact_v1_jobs__job_id__artifacts__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artifact"
+      }
+    },
+    "/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "cancel_job_v1_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Job"
+      }
+    },
+    "/v1/snapshots/github": {
+      "post": {
+        "operationId": "github_snapshot_v1_snapshots_github_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubSnapshotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Github Snapshot"
+      }
+    },
+    "/v1/snapshots/zip": {
+      "post": {
+        "operationId": "upload_zip_v1_snapshots_zip_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "subdirectory",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subdirectory"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_zip_v1_snapshots_zip_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Zip"
+      }
+    },
+    "/v1/snapshots/{snapshot_id}": {
+      "delete": {
+        "operationId": "delete_snapshot_v1_snapshots__snapshot_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshot_id",
+            "required": true,
+            "schema": {
+              "title": "Snapshot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Snapshot"
+      },
+      "get": {
+        "operationId": "inspect_snapshot_v1_snapshots__snapshot_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshot_id",
+            "required": true,
+            "schema": {
+              "title": "Snapshot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inspect Snapshot"
+      }
+    },
+    "/v1/snapshots/{snapshot_id}/analysis": {
+      "get": {
+        "operationId": "analyze_snapshot_v1_snapshots__snapshot_id__analysis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshot_id",
+            "required": true,
+            "schema": {
+              "title": "Snapshot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analyze Snapshot"
+      }
+    },
+    "/v1/snapshots/{snapshot_id}/test-plans": {
+      "post": {
+        "operationId": "create_test_plan_v1_snapshots__snapshot_id__test_plans_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshot_id",
+            "required": true,
+            "schema": {
+              "title": "Snapshot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Test Plan"
+      }
+    }
+  }
+}

@@ -3,12 +3,16 @@ FROM python:3.12-slim
 RUN useradd --create-home --uid 1000 runner
 WORKDIR /workspace
 ARG EXTRA_REQS=""
-RUN pip install --no-cache-dir "pytest>=8,<9" "pytest-timeout>=2.3,<3" ${EXTRA_REQS}
+# Test generators are operator-pinned and available in the network-disabled runtime.
+RUN pip install --no-cache-dir "pytest==9.2.0" "pytest-timeout==2.4.0" \
+    "hypothesis==6.177.1" "schemathesis==4.36.5" \
+    "fastapi==0.168.4" "SQLAlchemy==2.0.59" "httpx==0.29.0" ${EXTRA_REQS}
+COPY sandbox/pytest_report_plugin.py /opt/pathguard/pytest_report_plugin.py
 
 USER 1000:1000
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONHASHSEED=0 \
-    PYTHONPATH=/workspace \
+    PYTHONPATH=/workspace:/opt/pathguard \
     HOME=/tmp
 CMD ["pytest", "-q"]

@@ -1,0 +1,28 @@
+--- a/taskflow/tasks.py
++++ b/taskflow/tasks.py
+@@ -16,23 +16,24 @@
+ 
+ def update_task(
+     store: TaskStore,
+     task_id: int,
+     update: TaskUpdate,
+ ) -> Task:
+     """Apply a partial update to a task."""
+     task = store.get(task_id)
+     if task is None:
+         raise TaskNotFound(task_id)
+ 
+-    task.title = update.title
++    if update.title is not None:
++        task.title = update.title
+     if update.status is not None:
+         task.status = update.status
+     if update.assignee is not None:
+         task.assignee = update.assignee
+ 
+     return store.save(task)
+ 
+ 
+ def complete_task(
+     store: TaskStore, task_id: int
+ ) -> Task:

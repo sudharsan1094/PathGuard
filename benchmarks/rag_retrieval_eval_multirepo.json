@@ -1,0 +1,419 @@
+{
+  "name": "PathGuard three-project code retrieval evaluation",
+  "version": 1,
+  "projects": {
+    "taskflow": "target_repos\\TaskFlow\\TaskFlow",
+    "demo-math": "target_repos\\demo",
+    "pathguard": "."
+  },
+  "notes": "21 labeled code-search queries across three repositories; 12 tuning and 9 held-out queries separated by bug family. Source and existing tests are indexed; no candidate solution diff is included.",
+  "chunks": [
+    {
+      "repository_id": "taskflow",
+      "file_path": "app/services/task_service.py",
+      "language": "python",
+      "symbol_name": "create_task",
+      "start_line": 10,
+      "end_line": 15,
+      "content": "def create_task(db: Session, payload: TaskCreate) -> Task:\n    task = Task(**payload.model_dump(mode=\"json\"))\n    db.add(task)\n    db.commit()\n    db.refresh(task)\n    return task"
+    },
+    {
+      "repository_id": "taskflow",
+      "file_path": "app/services/task_service.py",
+      "language": "python",
+      "symbol_name": "get_task",
+      "start_line": 18,
+      "end_line": 19,
+      "content": "def get_task(db: Session, task_id: int) -> Task | None:\n    return db.get(Task, task_id)"
+    },
+    {
+      "repository_id": "taskflow",
+      "file_path": "app/services/task_service.py",
+      "language": "python",
+      "symbol_name": "list_tasks",
+      "start_line": 22,
+      "end_line": 23,
+      "content": "def list_tasks(db: Session) -> list[Task]:\n    return list(db.scalars(select(Task).order_by(Task.id)))"
+    },
+    {
+      "repository_id": "taskflow",
+      "file_path": "app/services/task_service.py",
+      "language": "python",
+      "symbol_name": "update_task",
+      "start_line": 26,
+      "end_line": 45,
+      "content": "def update_task(db: Session, task_id: int, payload: TaskUpdate) -> Task | None:\n    task = db.get(Task, task_id)\n    if task is None:\n        return None\n\n    changes = payload.model_dump(mode=\"json\", exclude_unset=True)\n\n    if changes.keys() == {\"status\"}:\n        changes = {\n            \"title\": payload.title or DEFAULT_TITLE,\n            \"description\": payload.description,\n            **changes,\n        }\n\n    for field_name, value in changes.items():\n        setattr(task, field_name, value)\n\n    db.commit()\n    db.refresh(task)\n    return task"
+    },
+    {
+      "repository_id": "taskflow",
+      "file_path": "app/services/task_service.py",
+      "language": "python",
+      "symbol_name": "delete_task",
+      "start_line": 48,
+      "end_line": 54,
+      "content": "def delete_task(db: Session, task_id: int) -> bool:\n    task = db.get(Task, task_id)\n    if task is None:\n        return False\n    db.delete(task)\n    db.commit()\n    return True"
+    },
+    {
+      "repository_id": "taskflow",
+      "file_path": "app/routes/tasks.py",
+      "language": "python",
+      "symbol_name": "update_task",
+      "start_line": 40,
+      "end_line": 45,
+      "content": "@router.patch(\"/{task_id}\", response_model=TaskRead)\ndef update_task(task_id: int, payload: TaskUpdate, db: DbSession) -> TaskRead:\n    task = task_service.update_task(db, task_id, payload)\n    if task is None:\n        raise _not_found(task_id)\n    return task"
+    },
+    {
+      "repository_id": "taskflow",
+      "file_path": "tests/test_update_task.py",
+      "language": "python",
+      "symbol_name": "test_update_only_status",
+      "start_line": 21,
+      "end_line": 32,
+      "content": "def test_update_only_status(\n    client: TestClient, create_task: Callable[..., dict[str, Any]]\n) -> None:\n    task = create_task()\n\n    response = client.patch(f\"/tasks/{task['id']}\", json={\"status\": \"completed\"})\n\n    assert response.status_code == 200\n    body = response.json()\n    assert body[\"status\"] == \"completed\"\n    assert body[\"title\"] == \"Learn Java\"\n    assert body[\"description\"] == \"Study collections\""
+    },
+    {
+      "repository_id": "demo-math",
+      "file_path": "test_math.py",
+      "language": "python",
+      "symbol_name": "add",
+      "start_line": 1,
+      "end_line": 2,
+      "content": "def add(a, b):\n    return a + b"
+    },
+    {
+      "repository_id": "demo-math",
+      "file_path": "test_math.py",
+      "language": "python",
+      "symbol_name": "test_add",
+      "start_line": 5,
+      "end_line": 6,
+      "content": "def test_add():\n    assert add(2, 3) == 5"
+    },
+    {
+      "repository_id": "demo-math",
+      "file_path": "test_math.py",
+      "language": "python",
+      "symbol_name": "test_add_negative",
+      "start_line": 9,
+      "end_line": 10,
+      "content": "def test_add_negative():\n    assert add(-2, 3) == 1"
+    },
+    {
+      "repository_id": "pathguard",
+      "file_path": "api/service.py",
+      "language": "python",
+      "symbol_name": "execute_job",
+      "start_line": 81,
+      "end_line": 314,
+      "content": "def execute_job(request: JobRequest, snapshot: dict, settings: Settings,\n                cancel_event: threading.Event | None = None) -> dict:\n    \"\"\"Run a deterministic job using only the independent Docker verifier.\"\"\"\n    started = time.perf_counter()\n    sandbox = DockerSandbox(settings, cancel_event=cancel_event)\n    def cancelled(*results) -> bool:\n        return (cancel_event is not None and cancel_event.is_set()) or any(\n            result.status == \"cancelled\" for result in results)\n    repo = snapshot[\"path\"]\n    repro_name = None\n    repro_source = None\n    targets: list[str] | None = None\n    files = {}\n    generated_test = None\n    if isinstance(request.reproduction, PythonCall):\n        repro_name, repro_source = _render_call(request.reproduction)\n        files[repro_name] = repro_source\n        targets = [repro_name]\n    elif isinstance(request.reproduction, TestSource):\n        repro_name = _test_name(request.reproduction.filename)\n        repro_source = request.reproduction.source\n        files[repro_name] = repro_source\n        targets = [repro_name]\n    elif isinstance(request.reproduction, (MappingUpdateProperty, SchemathesisOperation)):\n        from api.test_generation import generate_test\n        generated = generate_test(request.reproduction)\n        generated_test = {\"provenance\": generated.provenance, \"examples\": generated.examples,\n                          \"filename\": generated.filename}\n        repro_name, repro_source = generated.filename, generated.source\n        files[repro_name] = repro_source\n        targets = [repro_name]\n    elif isinstance(request.reproduction, ExistingNode):\n        node_id = request.reproduction.node_id\n        if node_id.startswith(\"-\") or \"..\" in PurePosixPath(node_id.split(\"::\", 1)[0]).parts:\n            raise ValueError(\"existing node ID is not a safe relative test reference\")\n        rel = _test_name(node_id.split(\"::\", 1)[0])\n        if \"::\" in node_id and not re.fullmatch(r\"[A-Za-z_]\\w*(?:::[A-Za-z_]\\w*(?:\\[[^\\]\\r\\n]*\\])?)*\", node_id):\n            raise ValueError(\"existing node ID is malformed\")\n        targets = [node_id]\n\n    if request.mode == \"test\":\n        result = sandbox.run_pytest(repo, targets, files=files)\n        if result.status == \"cancelled\":\n            return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": result.detail,\n                    \"result\": result.model_dump()}\n        passed = _counts_clean(result, require_pass=True)\n        result_payload = {\"verdict\": \"tests_passed\" if passed else \"tests_failed\",\n                \"verified\": False, \"policy_ok\": None, \"reproduced_before\": None,\n                \"repro_passes_after\": None, \"regression_green\": passed,\n                \"result\": result.model_dump(), \"elapsed_ms\": int((time.perf_counter()-started)*1000)}\n        if generated_test is not None:\n            result_payload[\"generated_test\"] = generated_test\n        return result_payload\n\n    if request.mode == \"repair\":\n        if not settings.api_allow_remote_repair or not request.allow_remote:\n            return {\"verdict\": \"remote_repair_disabled\", \"verified\": False,\n                    \"reason\": \"Remote repair requires administrator and per-job opt-in.\"}\n        if cancel_event is not None and cancel_event.is_set():\n            return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled before proposal.\"}\n        from dataclasses import replace\n        from agent.rag_workflow import BugReport, RAGBugFixWorkflow\n        provider_name = request.provider or request.proposer\n        if isinstance(request.reproduction, PythonCall):\n            repro_name, repro_source = _render_call(request.reproduction)\n            strict_repro = TestSource(kind=\"test_source\", filename=repro_name, source=repro_source)\n        elif isinstance(request.reproduction, TestSource):\n            repro_name, repro_source = _test_name(request.reproduction.filename), request.reproduction.source\n            strict_repro = request.reproduction\n        elif isinstance(request.reproduction, (MappingUpdateProperty, SchemathesisOperation)):\n            from api.test_generation import generate_test\n            generated = generate_test(request.reproduction)\n            generated_test = {\"provenance\": generated.provenance, \"examples\": generated.examples,\n                              \"filename\": generated.filename}\n            repro_name, repro_source = generated.filename, generated.source\n            strict_repro = TestSource(kind=\"test_source\", filename=repro_name,\n                                      source=repro_source)\n        else:\n            node_id = request.reproduction.node_id\n            repro_name = _test_name(node_id.split(\"::\", 1)[0])\n            try:\n                repro_source = (Path(repo) / repro_name).read_text(encoding=\"utf-8\")\n            except (OSError, UnicodeError):\n                return {\"verdict\": \"invalid_reproduction\", \"verified\": False,\n                        \"reason\": \"Existing reproduction source could not be read safely.\"}\n            strict_repro = request.reproduction\n        llm = None\n        try:\n            if provider_name == \"gemini\":\n                from agent.llm import GeminiClient\n                llm = GeminiClient(model=settings.agent_model or None,\n                                   max_retries=max(0, settings.repair_max_calls - 1),\n                                   max_output_tokens=settings.repair_max_output_tokens,\n                                   max_input_tokens=settings.repair_max_input_tokens)\n            elif provider_name == \"openrouter\":\n                from agent.openrouter_client import OpenRouterClient\n                model = settings.openrouter_model or os.getenv(\"OPENROUTER_MODEL\", \"\")\n                llm = OpenRouterClient(model, max_input_tokens=settings.repair_max_input_tokens,\n                                       max_output_tokens=settings.repair_max_output_tokens,\n                                       max_calls=settings.repair_max_calls)\n            elif provider_name == \"mini-agent\":\n                from agent.miniswe_proposer import MiniSweProposalClient\n                llm = MiniSweProposalClient(settings=replace(settings, agent_backend=\"mini-swe-agent\"))\n            else:\n                return {\"verdict\": \"provider_unavailable\", \"verified\": False,\n                        \"reason\": \"The requested proposal provider is unavailable.\"}\n        except (ImportError, OSError, RuntimeError, ValueError) as error:\n            return {\"verdict\": \"provider_unavailable\", \"verified\": False,\n                    \"reason\": f\"Provider setup failed ({type(error).__name__}).\"}\n        provider_settings = replace(settings, agent_backend=\"gemini\" if provider_name == \"gemini\" else\n                                     \"mini-swe-agent\" if provider_name == \"mini-agent\" else \"openrouter\")\n        report = BugReport(description=request.bug_description,\n                           file_paths=(repro_name,),\n                           technical_terms=(\"reproduction test\", \"regression verification\"))\n        workflow = RAGBugFixWorkflow(llm=llm, settings=provider_settings)\n        proposal_result = workflow.run(repo, report, repro_file=repro_name,\n                                       repro_source=repro_source, verify_candidate=False)\n        if proposal_result.status != \"candidate_ready\" or proposal_result.proposal is None:\n            return {\"verdict\": proposal_result.status, \"verified\": False,\n                    \"reason\": proposal_result.message,\n                    \"retrieval_mode\": proposal_result.retrieval_mode,\n                    \"model_calls\": len(getattr(llm, \"calls\", []))}\n        if cancel_event is not None and cancel_event.is_set():\n            return {\"verdict\": \"cancelled\", \"verified\": False,\n                    \"reason\": \"Job was cancelled after proposal and before verification.\",\n                    \"candidate_patch\": proposal_result.proposal.patch}\n        verify_request = JobRequest(snapshot_id=request.snapshot_id, mode=\"verify\", runner=request.runner,\n                                    reproduction=strict_repro,\n                                    candidate_patch=proposal_result.proposal.patch)\n        verified = execute_job(verify_request, snapshot, settings, cancel_event)\n        verified.update({\"proposal_summary\": proposal_result.proposal.summary,\n                         \"retrieval_mode\": proposal_result.retrieval_mode,\n                         \"model_calls\": len(getattr(llm, \"calls\", [])),\n                         \"model_provider\": provider_name,\n                         \"candidate_patch\": proposal_result.proposal.patch})\n        if generated_test is not None:\n            verified[\"generated_test\"] = generated_test\n        return verified\n\n    patch = request.candidate_patch or \"\"\n    if cancel_event is not None and cancel_event.is_set():\n        return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled before verification.\"}\n    if isinstance(request.reproduction, ExistingNode):\n        from core.policy import check_patch\n        policy = check_patch(patch, settings)\n        if not policy.ok:\n            return {\"verdict\": \"policy_rejected\", \"verified\": False, \"policy_ok\": False,\n                    \"policy\": policy.__dict__}\n        baseline1 = sandbox.run_pytest(repo, targets)\n        baseline2 = sandbox.run_pytest(repo, targets)\n        if cancelled(baseline1, baseline2):\n            return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during reproduction.\"}\n        if not (_contains_node(baseline1, targets[0]) and _contains_node(baseline2, targets[0])\n                and _counts_clean(baseline1, require_pass=False) and _counts_clean(baseline2, require_pass=False)\n                and _failure_kind(baseline1) == \"assertion\" and _failure_kind(baseline2) == \"assertion\"):\n            return {\"verdict\": \"unstable_repro\", \"verified\": False, \"policy_ok\": True,\n                    \"baseline\": [baseline1.model_dump(), baseline2.model_dump()]}\n        after = sandbox.run_pytest(repo, targets, patch=patch)\n        if cancelled(after):\n            return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during candidate verification.\"}\n        if not (_contains_node(after, targets[0]) and _counts_clean(after, require_pass=True)):\n            return {\"verdict\": \"repro_failed_after\", \"verified\": False, \"policy_ok\": True,\n                    \"reproduced_before\": True, \"repro_passes_after\": False,\n                    \"reproduction\": after.model_dump()}\n        base_suite = sandbox.run_pytest(repo)\n        if cancelled(base_suite):\n            return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during baseline regression.\"}\n        patched_suite = sandbox.run_pytest(repo, patch=patch)\n        if cancelled(patched_suite):\n            return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during patched regression.\"}\n        green = (_counts_clean(base_suite, require_pass=True)\n                 and _counts_clean(patched_suite, require_pass=True)\n                 and patched_suite.summary.get(\"passed\", 0) >= base_suite.summary.get(\"passed\", 0)\n                 and patched_suite.summary.get(\"failed\", 0) <= base_suite.summary.get(\"failed\", 0))\n        return {\"verdict\": \"verified\" if green else \"regression_failed\",\n                \"verified\": green, \"policy_ok\": True, \"reproduced_before\": True,\n                \"repro_passes_after\": True, \"regression_green\": green,\n                \"baseline\": [baseline1.model_dump(), baseline2.model_dump()],\n                \"reproduction\": after.model_dump(), \"regression_before\": base_suite.model_dump(),\n                \"regression_after\": patched_suite.model_dump(),\n                \"elapsed_ms\": int((time.perf_counter()-started)*1000)}\n\n    from core.policy import check_patch\n    policy = check_patch(patch, settings)\n    if not policy.ok:\n        return {\"verdict\": \"policy_rejected\", \"verified\": False, \"policy_ok\": False,\n                \"policy\": {\"violations\": policy.violations, \"touched_files\": policy.touched_files}}\n\n    # A new or supplied reproduction is frozen and must fail twice on separate clean copies.\n    baseline_repro = [sandbox.run_pytest(repo, targets, files=files) for _ in range(2)]\n    if cancelled(*baseline_repro):\n        return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during reproduction.\"}\n    expected_node = targets[0] if targets else \"\"\n    if not all(_contains_node(item, expected_node) and _counts_clean(item, require_pass=False)\n               and _failure_kind(item) == \"assertion\"\n               for item in baseline_repro):\n        return {\"verdict\": \"unstable_repro\", \"verified\": False, \"policy_ok\": True,\n                \"baseline_reproduction\": [item.model_dump() for item in baseline_repro],\n                \"elapsed_ms\": int((time.perf_counter()-started)*1000)}\n    base_suite = sandbox.run_pytest(repo)\n    if cancelled(base_suite):\n        return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during baseline regression.\"}\n    if not _counts_clean(base_suite, require_pass=True):\n        return {\"verdict\": \"insufficient_regression\", \"verified\": False, \"policy_ok\": True,\n                \"reproduced_before\": True, \"regression_before\": base_suite.model_dump(),\n                \"reason\": \"The original regression suite is not clean or has no collected tests.\"}\n    after = sandbox.run_pytest(repo, targets, files=files, patch=patch)\n    if cancelled(after):\n        return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during candidate verification.\"}\n    if not (_contains_node(after, expected_node) and _counts_clean(after, require_pass=True)):\n        return {\"verdict\": \"repro_failed_after\", \"verified\": False, \"policy_ok\": True,\n                \"reproduced_before\": True, \"repro_passes_after\": False,\n                \"reproduction_after\": after.model_dump()}\n    patched_suite = sandbox.run_pytest(repo, files=files, patch=patch)\n    if cancelled(patched_suite):\n        return {\"verdict\": \"cancelled\", \"verified\": False, \"reason\": \"Job was cancelled during patched regression.\"}\n    expected_count = base_suite.summary.get(\"passed\", 0) + (1 if files else 0)\n    before_nodes = set((base_suite.pytest_report or {}).get(\"collected_nodeids\", []))\n    after_nodes = set((patched_suite.pytest_report or {}).get(\"collected_nodeids\", []))\n    if files:\n        after_original_nodes = {node for node in after_nodes\n                                if node != expected_node and not node.startswith(expected_node + \"::\")}\n    else:\n        after_original_nodes = after_nodes\n    node_sets_match = after_original_nodes == before_nodes\n    green = (_counts_clean(patched_suite, require_pass=True)\n             and patched_suite.summary.get(\"passed\", 0) == expected_count and node_sets_match)\n    return {\"verdict\": \"verified\" if green else \"regression_failed\", \"verified\": green,\n            \"policy_ok\": True, \"policy\": {\"violations\": [], \"touched_files\": policy.touched_files},\n            \"reproduced_before\": True, \"repro_passes_after\": True, \"regression_green\": green,\n            \"baseline_reproduction\": [item.model_dump() for item in baseline_repro],\n            \"regression_before\": base_suite.model_dump(), \"reproduction_after\": after.model_dump(),\n            \"regression_after\": patched_suite.model_dump(),\n            \"elapsed_ms\": int((time.perf_counter()-started)*1000)}"
+    },
+    {
+      "repository_id": "pathguard",
+      "file_path": "api/test_generation.py",
+      "language": "python",
+      "symbol_name": "generate_test",
+      "start_line": 24,
+      "end_line": 73,
+      "content": "def generate_test(reproduction: MappingUpdateProperty | SchemathesisOperation) -> GeneratedTest:\n    if isinstance(reproduction, MappingUpdateProperty):\n        module = _dotted_identifier(reproduction.module, \"module\")\n        function = _dotted_identifier(reproduction.function, \"function\")\n        source = f'''import importlib\nfrom hypothesis import given, settings, strategies as st\n\n_target = getattr(importlib.import_module({module!r}), {function!r})\n\n@settings(max_examples=25, derandomize=True, database=None, deadline=1000)\n@given(\n    current=st.dictionaries(st.text(min_size=1, max_size=12), st.integers(), max_size=12),\n    changes=st.dictionaries(st.text(min_size=1, max_size=12), st.integers(), max_size=12),\n)\ndef test_pathguard_mapping_update_preserves_omitted_fields(current, changes):\n    before = dict(current)\n    result = _target(dict(current), dict(changes))\n    assert isinstance(result, dict)\n    assert current == before\n    for key, value in current.items():\n        if key not in changes:\n            assert result.get(key) == value\n    for key, value in changes.items():\n        assert result.get(key) == value\n'''\n        return GeneratedTest(\"test_pathguard_property.py\", source,\n                             \"explicit mapping-update preservation contract\", 25)\n\n    module = _dotted_identifier(reproduction.app_module, \"app_module\")\n    attribute = _dotted_identifier(reproduction.app_attribute, \"app_attribute\")\n    path = reproduction.path\n    if (not path.startswith(\"/\") or \"\\n\" in path or \"\\r\" in path or \"..\" in path\n            or not re.fullmatch(r\"/[A-Za-z0-9_./{}-]*\", path)):\n        raise ValueError(\"Schemathesis path must be a safe absolute OpenAPI path\")\n    source = f'''import importlib\nimport schemathesis\nfrom hypothesis import settings\n\n_app = getattr(importlib.import_module({module!r}), {attribute!r})\n_schema = schemathesis.openapi.from_asgi(\"/openapi.json\", _app).include(\n    path={path!r}, method={reproduction.method!r}\n)\n\n@_schema.parametrize()\n@settings(max_examples=10, derandomize=True, database=None, deadline=1000)\ndef test_pathguard_selected_asgi_operation(case):\n    case.call_and_validate()\n'''\n    return GeneratedTest(\"test_pathguard_api.py\", source,\n                         f\"OpenAPI {reproduction.method} {path} via in-process ASGI\", 10)"
+    },
+    {
+      "repository_id": "pathguard",
+      "file_path": "api/snapshots.py",
+      "language": "python",
+      "symbol_name": "_validate_member",
+      "start_line": 63,
+      "end_line": 76,
+      "content": "def _validate_member(name: str) -> PurePosixPath:\n    if \"\\\\\" in name or \"\\x00\" in name or \":\" in name:\n        raise SnapshotError(\"invalid_archive\", \"Archive contains an invalid path.\")\n    rel = PurePosixPath(name)\n    if not name.strip() or any(ord(char) < 32 for char in name) or rel.is_absolute() or name.startswith(\"/\") or \"..\" in rel.parts \\\n            or any(part in {\"\", \".\"} for part in rel.parts) or len(name) > 4_096:\n        raise SnapshotError(\"invalid_archive\", \"Archive contains an invalid path.\")\n    if any(part.rstrip(\" .\").split(\".\")[0].lower() in _DEVICE for part in rel.parts):\n        raise SnapshotError(\"invalid_archive\", \"Archive contains a reserved Windows path.\")\n    if any(part != part.rstrip(\" .\") for part in rel.parts):\n        raise SnapshotError(\"invalid_archive\", \"Archive contains a Windows-ambiguous path.\")\n    if len(name) > 240:\n        raise SnapshotError(\"invalid_archive\", \"Archive path exceeds the supported length.\")\n    return rel"
+    },
+    {
+      "repository_id": "pathguard",
+      "file_path": "core/policy.py",
+      "language": "python",
+      "symbol_name": "check_patch",
+      "start_line": 76,
+      "end_line": 103,
+      "content": "def check_patch(patch: str, settings: Settings | None = None) -> PolicyResult:\n    settings = settings or get_settings()\n    violations: list[str] = []\n    if not patch.strip():\n        return PolicyResult(False, [\"patch is empty\"])\n    if len(patch.encode(\"utf-8\", errors=\"replace\")) > settings.max_patch_bytes:\n        violations.append(\"patch exceeds maximum size\")\n    if \"GIT binary patch\" in patch or re.search(r\"^Binary files \", patch, re.M):\n        violations.append(\"binary changes are not allowed\")\n    if re.search(r\"^(?:new file|deleted file|new|old) mode 120000\", patch, re.M):\n        violations.append(\"symlinks are not allowed\")\n    if re.search(r\"^(old|new) mode \", patch, re.M):\n        violations.append(\"file mode changes are not allowed\")\n    touched = extract_touched_files(patch)\n    if not touched:\n        violations.append(\"patch is not a unified diff\")\n    if len(touched) > settings.max_patch_files:\n        violations.append(\"patch touches too many files\")\n    for raw in touched:\n        try:\n            clean = check_relative(raw)\n        except ValueError as error:\n            violations.append(f\"{raw}: {error}\")\n            continue\n        reason = _protected(clean)\n        if reason:\n            violations.append(f\"{raw}: {reason}\")\n    return PolicyResult(not violations, violations, touched)"
+    },
+    {
+      "repository_id": "pathguard",
+      "file_path": "rag/embeddings.py",
+      "language": "python",
+      "symbol_name": "embed_queries",
+      "start_line": 22,
+      "end_line": 22,
+      "content": "    def embed_queries(self, queries: Sequence[str]) -> list[list[float]]: ..."
+    },
+    {
+      "repository_id": "pathguard",
+      "file_path": "rag/retriever.py",
+      "language": "python",
+      "symbol_name": "search",
+      "start_line": 79,
+      "end_line": 97,
+      "content": "    def search(self, query: str, *, top_k: int | None = None,\n               candidate_k: int | None = None) -> list[RetrievalResult]:\n        normalized = _validate_query(query, self.settings.rag_max_query_chars)\n        final_limit = self.settings.rag_retrieval_top_k if top_k is None else top_k\n        candidate_limit = (self.settings.rag_retrieval_candidate_k\n                           if candidate_k is None else candidate_k)\n        if final_limit < 1 or candidate_limit < 1:\n            raise ValueError(\"Retrieval limits must be positive.\")\n        candidate_limit = max(final_limit, candidate_limit)\n        semantic_hits = self.semantic_search(normalized, candidate_limit)\n        keyword_hits = self.keyword_search(normalized, candidate_limit)\n        fused = reciprocal_rank_fusion(\n            semantic_hits,\n            keyword_hits,\n            rrf_constant=self.settings.rag_rrf_constant,\n        )\n        if self.reranker is not None and fused:\n            fused = list(self.reranker.rerank(normalized, fused))\n        return fused[:final_limit]"
+    },
+    {
+      "repository_id": "pathguard",
+      "file_path": "api/app.py",
+      "language": "python",
+      "symbol_name": "worker_loop",
+      "start_line": 98,
+      "end_line": 139,
+      "content": "    async def worker_loop():\n        while True:\n            job = await asyncio.to_thread(store.claim)\n            if job is None:\n                await asyncio.sleep(0.25)\n                continue\n            try:\n                cancel_event = threading.Event()\n                cancel_events[job[\"id\"]] = cancel_event\n                if job[\"id\"] in pending_cancellations:\n                    pending_cancellations.discard(job[\"id\"])\n                    cancel_event.set()\n                snapshot = await asyncio.to_thread(store.get_snapshot, job[\"snapshot_id\"])\n                if not snapshot:\n                    result = {\"verdict\": \"failed\", \"verified\": False, \"reason\": \"Snapshot record is missing.\"}\n                elif not validate_snapshot(snapshot, settings):\n                    result = {\"verdict\": \"snapshot_modified\", \"verified\": False,\n                              \"reason\": \"Snapshot digest or ownership validation failed.\"}\n                else:\n                    request_obj = JobRequest.model_validate(job[\"request\"])\n                    await asyncio.to_thread(store.update, job[\"id\"], stage=\"verification\")\n                    if job_executor is execute_job:\n                        result = await asyncio.to_thread(job_executor, request_obj, snapshot, settings, cancel_event)\n                    else:\n                        result = await asyncio.to_thread(job_executor, request_obj, snapshot, settings)\n                artifacts = await asyncio.to_thread(persist_artifacts, settings, job[\"id\"], job[\"snapshot_id\"],\n                                                   JobRequest.model_validate(job[\"request\"]), result, snapshot)\n                result[\"artifacts\"] = artifacts\n                state = (\"cancelled\" if result.get(\"verdict\") == \"cancelled\" else\n                         \"completed\" if result.get(\"verdict\") not in {\"failed\", \"provider_unavailable\", \"infrastructure_error\"} else \"failed\")\n                await asyncio.to_thread(store.update, job[\"id\"], state=state, stage=\"complete\", result=result)\n            except Exception as error:\n                # User data and provider exceptions are never included in logs or API output.\n                safe = {\"verdict\": \"infrastructure_error\", \"verified\": False,\n                        \"reason\": f\"Job execution failed ({type(error).__name__}).\"}\n                try:\n                    await asyncio.to_thread(store.update, job[\"id\"], state=\"failed\", stage=\"failed\",\n                                            result=safe, error_code=\"execution_failed\")\n                except Exception:\n                    pass\n            finally:\n                cancel_events.pop(job[\"id\"], None)"
+    }
+  ],
+  "queries": [
+    {
+      "repository_id": "taskflow",
+      "bug_family": "create-delete",
+      "split": "tune",
+      "query": "Which service commits a new task then refreshes it from the database?",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "create_task"
+        }
+      ]
+    },
+    {
+      "repository_id": "taskflow",
+      "bug_family": "create-delete",
+      "split": "tune",
+      "query": "delete_task",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "delete_task"
+        }
+      ]
+    },
+    {
+      "repository_id": "taskflow",
+      "bug_family": "read-path",
+      "split": "tune",
+      "query": "How are task records listed in stable identifier order?",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "list_tasks"
+        }
+      ]
+    },
+    {
+      "repository_id": "taskflow",
+      "bug_family": "read-path",
+      "split": "tune",
+      "query": "Retrieve one Task ORM row by primary key and return None if absent",
+      "expected": [
+        {
+          "file_path": "app/services/task_service.py",
+          "symbol_name": "get_task"
+        }
+      ]
+    },
+    {
+      "repository_id": "taskflow",
+      "bug_family": "status-only-update",
+      "split": "held_out",
+      "query": "test_update_only_status must retain title and description when status alone changes",
+      "expected": [
+        {
+          "file_path": "tests/test_update_task.py",
+          "symbol_name": "test_update_only_status"
+        }
+      ]
+    },
+    {
+      "repository_id": "taskflow",
+      "bug_family": "status-only-update",
+      "split": "held_out",
+      "query": "Updating only a task status should preserve omitted fields",
+      "expected": [
+        {
+          "file_path": "app/routes/tasks.py",
+          "symbol_name": "update_task"
+        }
+      ]
+    },
+    {
+      "repository_id": "taskflow",
+      "bug_family": "status-only-update",
+      "split": "held_out",
+      "query": "HTTP PATCH route that sends the partial TaskUpdate into the service",
+      "expected": [
+        {
+          "file_path": "app/routes/tasks.py",
+          "symbol_name": "update_task"
+        }
+      ]
+    },
+    {
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "query": "add two numbers",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "add"
+        }
+      ]
+    },
+    {
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "query": "Where does test_add verify 2 plus 3 is five?",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add"
+        }
+      ]
+    },
+    {
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "query": "negative add input arithmetic regression assertion",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add_negative"
+        }
+      ]
+    },
+    {
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "tune",
+      "query": "test_add_negative",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add_negative"
+        }
+      ]
+    },
+    {
+      "repository_id": "demo-math",
+      "bug_family": "update-contract",
+      "split": "held_out",
+      "query": "function that returns the sum of two operands",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "add"
+        }
+      ]
+    },
+    {
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "held_out",
+      "query": "negative operand case expects the sum to equal one",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add_negative"
+        }
+      ]
+    },
+    {
+      "repository_id": "demo-math",
+      "bug_family": "arithmetic",
+      "split": "held_out",
+      "query": "expected result of adding two positive integers in test_add",
+      "expected": [
+        {
+          "file_path": "test_math.py",
+          "symbol_name": "test_add"
+        }
+      ]
+    },
+    {
+      "repository_id": "pathguard",
+      "bug_family": "execution-verification",
+      "split": "tune",
+      "query": "Which job path runs the baseline reproduction twice before accepting a patch?",
+      "expected": [
+        {
+          "file_path": "api/service.py",
+          "symbol_name": "execute_job"
+        }
+      ]
+    },
+    {
+      "repository_id": "pathguard",
+      "bug_family": "policy",
+      "split": "tune",
+      "query": "check_patch",
+      "expected": [
+        {
+          "file_path": "core/policy.py",
+          "symbol_name": "check_patch"
+        }
+      ]
+    },
+    {
+      "repository_id": "pathguard",
+      "bug_family": "zip-security",
+      "split": "tune",
+      "query": "Reject zip members with parent traversal and unsafe Windows paths",
+      "expected": [
+        {
+          "file_path": "api/snapshots.py",
+          "symbol_name": "_validate_member"
+        }
+      ]
+    },
+    {
+      "repository_id": "pathguard",
+      "bug_family": "retrieval",
+      "split": "tune",
+      "query": "Where are query embeddings given the CodeRank search instruction prefix?",
+      "expected": [
+        {
+          "file_path": "rag/embeddings.py",
+          "symbol_name": "embed_queries"
+        }
+      ]
+    },
+    {
+      "repository_id": "pathguard",
+      "bug_family": "property-test",
+      "split": "held_out",
+      "query": "Generate bounded deterministic Hypothesis cases for preserving keys omitted from mapping changes",
+      "expected": [
+        {
+          "file_path": "api/test_generation.py",
+          "symbol_name": "generate_test"
+        }
+      ]
+    },
+    {
+      "repository_id": "pathguard",
+      "bug_family": "hybrid-retrieval",
+      "split": "held_out",
+      "query": "Fuse semantic and BM25 rankings with reciprocal rank fusion",
+      "expected": [
+        {
+          "file_path": "rag/retriever.py",
+          "symbol_name": "search"
+        }
+      ]
+    },
+    {
+      "repository_id": "pathguard",
+      "bug_family": "job-cancellation",
+      "split": "held_out",
+      "query": "Background worker registers cancel state and executes queued API jobs",
+      "expected": [
+        {
+          "file_path": "api/app.py",
+          "symbol_name": "worker_loop"
+        }
+      ]
+    }
+  ]
+}

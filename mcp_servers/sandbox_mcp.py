@@ -109,5 +109,34 @@ def verify_candidate_patch(repo_path: str, repro_file: str, repro_source: str,
                         timeout_s=timeout_s).model_dump()
 
 
+@mcp.tool()
+def verify_snapshot_candidate(snapshot_id: str, reproduction: dict,
+                              candidate_patch: str, bug_description: str = "") -> dict:
+    """Verify a diff using the same immutable snapshot and workflow as the local HTTP API."""
+    import re
+
+    from api.models import JobRequest
+    from api.service import execute_job, persist_artifacts
+    from api.snapshots import validate_snapshot
+    from api.store import JobStore
+
+    if not re.fullmatch(r"snap_[0-9a-f]{32}", snapshot_id):
+        raise ValueError("Snapshot identifier is invalid.")
+    settings = get_settings()
+    store = JobStore(settings.snapshot_root.parent / "jobs.sqlite3")
+    snapshot = store.get_snapshot(snapshot_id)
+    if snapshot is None:
+        raise ValueError("Snapshot does not exist.")
+    if not validate_snapshot(snapshot, settings):
+        raise ValueError("Snapshot ownership or digest validation failed.")
+    request = JobRequest.model_validate({"snapshot_id": snapshot_id, "mode": "verify",
+        "runner": "python-pytest", "bug_description": bug_description,
+        "reproduction": reproduction, "candidate_patch": candidate_patch, "allow_remote": False})
+    result = execute_job(request, snapshot, settings)
+    artifacts = persist_artifacts(settings, "mcp-" + __import__("uuid").uuid4().hex,
+                                  snapshot_id, request, result, snapshot)
+    return {**result, "artifacts": artifacts}
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")

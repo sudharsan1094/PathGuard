@@ -33,7 +33,11 @@ def test_rejects_nonexistent_repository():
 
 
 def test_run_docker_returns_structured_result(monkeypatch):
-    expected = ProcessResult(returncode=0, stdout=b"2 passed", stderr=b"")
+    evidence = (b"2 passed\nPATHGUARD_PYTEST_REPORT={\"schema\":1,\"exitstatus\":0,"
+                b"\"collected_nodeids\":[\"test_x.py::test_one\",\"test_x.py::test_two\"],"
+                b"\"collection_failures\":0,\"counts\":{\"passed\":2,\"failed\":0,"
+                b"\"skipped\":0,\"xfailed\":0,\"xpassed\":0,\"deselected\":0,\"errors\":0},\"events\":[]}\n")
+    expected = ProcessResult(returncode=0, stdout=evidence, stderr=b"")
 
     def fake_run(command, **kwargs):
         if command[1:3] == ["rm", "-f"]:
